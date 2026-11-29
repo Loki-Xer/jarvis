@@ -70,6 +70,7 @@ module.exports = {
   TGTOKEN: process.env.TGTOKEN || "free",
   TIMEZONE: process.env.TIMEZONE || "Asia/Kolkata",
   VERSION: require('./package.json').version,
+  VIEWONES: toBool(process.env.VIEWONES || "true"),
   VPS: toBool(process.env.VPS || "false"),
   WARN_COUNT: process.env.WARN_COUNT || '3',
   WELCOME_MSG: process.env.WELCOME_MSG || "Hi &mention Welcome to &gname",
