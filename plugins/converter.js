@@ -34,6 +34,9 @@ const {
     removeBg,
     getBuffer,
     AddMp3Meta,
+    isManglish, 
+    isMalayalam, 
+    malayalamToManglish,
     extractUrlsFromText
 } = require("./client/"); 
 const fancy = require('./client/fancy');
