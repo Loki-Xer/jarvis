@@ -9,6 +9,7 @@ Jarvis - Loki-Xer
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
+const audioStore = new Map();
 const fs = require('fs');
 const ff = require('fluent-ffmpeg');
 const { fromBuffer } = require('file-type');
@@ -30,6 +31,7 @@ const {
     trim,
     getJson,
     IronMan,
+    addAudio,
     postJson,
     removeBg,
     getBuffer,
@@ -238,4 +240,25 @@ System({
     await msg.edit("*Almost done*");
     await m.reply(buff, {}, "image");
     return await msg.edit("*Upscaled image*");
+});
+
+
+System({
+    pattern: "mix",
+    fromMe: isPrivate,
+    desc: "mix video and audio",
+    type: "converter",
+}, async (message, match) => {
+    const reply = message.reply_message;
+    if (!message.quoted || !(reply.audio || reply.video || reply.image)) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then reply to a *video or image* with it to mix them. Reply to another audio to change it.");   
+    if (reply.audio) {
+        const audioBuff = await reply.download();
+        audioStore.set(message.user.id, audioBuff);
+        return await message.reply("✅ Audio saved. Now reply to a *video or image* with this command.");
+    };
+    const audio = audioStore.get(message.user.id);
+    if (!Buffer.isBuffer(audio) || !audio.length) return await message.reply("⚠️ No audio saved. Reply to an *audio* with this command first.");        
+    const media = await reply.download();
+    const out = await addAudio(media, audio, reply.video ? 'video' : 'image');
+    return await message.send(out, {}, "video");
 });
