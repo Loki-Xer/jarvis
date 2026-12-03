@@ -12,14 +12,7 @@ Jarvis - Loki-Xer
 
 const { cropToCircle, createRoundSticker, cropImage, AddMp3Meta, getBuffer } = require("./client/");
 const { Image } = require("node-webpmux");
-const {
-    config,
-    System,
-    isPrivate,
-    webpToPng,
-    toAudio,
-    webp2mp4
-} = require("../lib/");
+const { config, System, isPrivate, webpToPng, toAudio, webp2mp4 } = require("../lib/");
 const stickerPackNameParts = config.STICKER_PACKNAME.split(";");
 
 System({
@@ -129,4 +122,19 @@ System({
     return await message.send(await cropImage(media), {}, 'image');
    };
    return await message.send(await cropImage(await webpToPng(await message.reply_message.downloadAndSave())), { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "sticker");
+});
+
+
+System({
+    pattern: "asticker",
+    fromMe: isPrivate,
+    type: "converter",
+    desc: "Converts video to audio sticker",
+}, async (message, match) => {
+   if (!(message.document || message.video || message.reply_message.video || message.reply_message.document)) return await message.reply("_Reply to a video to create a sticker from its audio_");
+   let media = (message.video || message.document)? message : message.quoted? message.reply_message : null;  
+   let { buff, mime } = await message.client.save(media);
+   if (!mime.startsWith('video/')) return await message.reply('*Only videos are supported !*');
+   let data = await toAudio(buff, "opus"); 
+   return await message.send({ sticker: buff, audio: data }, { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "audioSticker");
 });
