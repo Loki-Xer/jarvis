@@ -17,12 +17,14 @@ function safeURL(v, base = "https://www.instagram.com") {
 }
 
 function fromHtml(html) {
+  
   for (const tag of html.match(/<(?:meta|link)\b[^>]*>/gi) || []) {
     if (!/og:url|canonical/i.test(tag)) continue;
     const v = tag.match(/(?:content|href)=["']([^"']+)["']/i)?.[1];
     const found = v && toMedia(safeURL(v.replace(/&amp;/g, "&")));
     if (found) return found;
   }
+  
   const m = html.match(/instagram\.com\\?\/(p|reel|reels|tv)\\?\/([\w-]+)/);
   return m ? `https://www.instagram.com/${m[1]}/${m[2]}/` : null;
 }
@@ -36,7 +38,7 @@ async function tryAgent(shareUrl, ua) {
 
     if (current.pathname.startsWith("/accounts/login")) {
       const next = current.searchParams.get("next");
-      if (!next) return null; 
+      if (!next) return null; // dead end, try another UA
       current = safeURL(decodeURIComponent(next));
       if (!current) return null;
       continue;
@@ -67,6 +69,8 @@ async function resolveInstagramShare(shareUrl) {
   }
   throw new Error("Could not resolve share URL");
 }
+
+
 
 function isNeedResolve(input) {
   try {
