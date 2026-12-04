@@ -55,7 +55,7 @@ System({
    var audioResult = await toAudio(await message.reply_message.download());
    const [firstName, author, image] = config.AUDIO_DATA.split(";");
    const aud = await AddMp3Meta(audioResult, await getBuffer(image), { title: firstName, body: author });
-   return await message.reply(aud, { mimetype: "audio/mp4" }, "audio");
+   return await message.reply(aud, { mimetype: 'audio/mpeg' }, "audio");
 });
 
 System({
