@@ -11,7 +11,7 @@ Jarvis - Loki-Xer
 
 
 const { System, isPrivate, spotifyMetaData, YtInfo, instaDL, config, pinDl, tiktokDl } = require("../lib/");
-const { extractUrlsFromText, getJson, IronMan, platforms } = require("./client/");
+const { extractUrlsFromText, getJson, IronMan, platforms, isNeedResolve, resolveInstagramShare } = require("./client/");
 
 System({
   on: "text",
@@ -22,7 +22,7 @@ System({
   if (message.isBot || !match) return false;
   try {
     const matches = (host, domain) => host === domain || host.endsWith("." + domain);
-    const url = (await extractUrlsFromText(match))?.[0];
+    let url = (await extractUrlsFromText(match))?.[0];
     if (!url) return false;
     const host = new URL(url).hostname.toLowerCase();
     const platform = platforms.find(p =>
@@ -48,6 +48,7 @@ System({
       const repo = rawRepo.replace(/\.git$/, "");
       return await message.reply({ url: `https://api.github.com/repos/${user}/${repo}/zipball` }, { fileName: repo, mimetype: "application/zip" }, "document");
     } else if (platform.name === "Instagram") {
+      if (isNeedResolve(url)) url = await resolveInstagramShare(url);
       const data = await instaDL(url);
       if (!data || data.length === 0) return false;
       for (const item of data) {
