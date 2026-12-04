@@ -307,6 +307,19 @@ System({
         const branch = Config.BRANCH || "main";
         const doUpdate = ["bot", "now", "jarvis"].includes((match || "").toLowerCase().trim());
         const cmd = message.prefix ? `${message.prefix} update now` : "update now";
+
+        if (server === "RENDER") {
+            if (!doUpdate) return await message.send(`_Type *${cmd}* to redeploy the latest commit on Render._`);
+            await message.reply("_*Triggering Render deploy (clearing cache)...*_");
+            const deploy = await render.update();
+            if (!deploy) return await message.reply("*Render service not found. Check RENDER_API and RENDER_APP_NAME.*");
+            let txt = "_*Deployment started..!*_\n\n";
+            txt += `*Deploy ID:* ${deploy.id}\n*Status:* ${deploy.status}\n`;
+            if (deploy.commit) txt += `*Commit:* ${deploy.commit.message}\n`;
+            txt += `\n${deploy.link}`;
+            return await message.reply(txt);
+        }
+
         if (!(await git.checkIsRepo())) {
             await git.init();
             await git.addRemote("origin", REPO_URL);
@@ -315,27 +328,33 @@ System({
             const origin = remotes.find((r) => r.name === "origin");
             if (!origin) await git.addRemote("origin", REPO_URL);
             else if (origin.refs.fetch !== REPO_URL) await git.remote(["set-url", "origin", REPO_URL]);
-        };
+        }
+
         await git.fetch("origin", branch);
         const hasHead = await git.raw(["rev-parse", "--verify", "HEAD"]).then(() => true, () => false);
         const commits = hasHead ? await git.log([`HEAD..origin/${branch}`]) : { total: 0, all: [] };
+
         if (hasHead && commits.total === 0) {
             return await message.reply(`_Jarvis is on the latest version: v${version}_`);
         }
+
         if (!doUpdate) {
             if (!hasHead) return await message.send(`_Bot is not synced with the repo._\n\n _type *${cmd}*_`);
             let list = "*Updates available for Jarvis-md* \n\n";
             commits.all.forEach((c, i) => (list += `${i + 1} ●  ${c.message}\n`));
             return await message.send(`${list}\n\n _type *${cmd}*_`);
-        };
+        }
+
         if (server === "HEROKU") return await heroku.update(message);
+
         if (server === "KOYEB") {
             await message.reply("_*Building preparing 𐍮*_");
             if (await koyeb.getStatus()) {
                 return await message.reply("_Please wait..._\n_Currently 2 instances are running in Koyeb, wait to stop one of them._");
             }
             return await message.reply(await koyeb.update());
-        };
+        }
+
         return await bot.update(message);
     } catch (error) {
         console.error("Update error:", error.message || error);
