@@ -5,94 +5,76 @@ const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 
-const toSeconds = (value) => {
-  const parts = String(value).trim().split(":").map(Number);
-  if (parts.length > 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) return NaN;
-  return parts.reduce((acc, n) => acc * 60 + n, 0); // ss | mm:ss | hh:mm:ss
-};
-
-const probe = (file) =>
-  new Promise((resolve, reject) =>
-    ffmpeg.ffprobe(file, (err, data) => (err ? reject(err) : resolve(data)))
-  );
+const audioCut = (infile, start, end, filename = "cutted") => new Promise((resolve, reject) => {
+  ffmpeg(infile)
+   .setStartTime(start)
+   .setDuration(end)
+   .save(filename + ".mp3")
+   .on("error", (e => reject(new Error(e.message))))
+   .on("end", (() => {
+      const file = fs.readFileSync(filename + ".mp3");
+      resolve(file);
+    }));
+});
 
 async function trim(buff, startTrim, endTrim) {
+  
+  const toSeconds = (value) => {
+    const parts = String(value).trim().split(':').map(Number);
+    if (parts.length > 2 || parts.some(n => !Number.isFinite(n) || n < 0)) return NaN;
+    return parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0];
+  };
+
   const start = toSeconds(startTrim);
   const end = toSeconds(endTrim);
+
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
     throw new Error("Invalid trim range");
-  }
+  };
 
   const id = crypto.randomUUID();
-  const input = path.join(os.tmpdir(), `${id}-in.bin`);
-  const output = path.join(os.tmpdir(), `${id}-out.mp4`);
+  const tempFile = path.join(os.tmpdir(), `${id}-in.mp4`);
+  const outputFile = path.join(os.tmpdir(), `${id}-out.mp4`);
 
   try {
-    await fs.promises.writeFile(input, buff);
-
-    const info = await probe(input);
-    const hasVideo = info.streams.some((s) => s.codec_type === "video");
-    const duration = Number(info.format?.duration) || 0;
-    if (duration && start >= duration) {
-      throw new Error(`Start is past the end (media is ${duration.toFixed(1)}s)`);
-    }
-
-    const opts = ["-movflags", "+faststart", "-map_metadata", "-1"];
-    if (hasVideo) {
-      opts.push(
-        "-c:v", "libx264",
-        "-pix_fmt", "yuv420p",
-        "-preset", "veryfast",
-        // libx264 + yuv420p needs even width/height, odd sizes cause exit code 1
-        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-        "-c:a", "aac"
-      );
-    } else {
-      opts.push("-vn", "-c:a", "aac"); // audio only: still returns an mp4 (m4a) buffer
-    }
+    await fs.promises.writeFile(tempFile, buff);
 
     await new Promise((resolve, reject) => {
-      ffmpeg(input)
+      ffmpeg(tempFile)
         .setStartTime(start)
         .setDuration(end - start)
-        .outputOptions(opts)
-        .output(output)
+        .outputOptions("-movflags +faststart")
+        .output(outputFile)
         .on("end", resolve)
-        .on("error", (err, _out, stderr) => {
-          // the real reason is in stderr, err.message is only "exited with code 1"
-          const reason = String(stderr || "").trim().split("\n").slice(-3).join(" | ");
-          reject(new Error(`${err.message}${reason ? " :: " + reason : ""}`));
-        })
+        .on("error", reject)
         .run();
     });
 
-    return await fs.promises.readFile(output);
+    return await fs.promises.readFile(outputFile);
   } finally {
-    await Promise.allSettled([fs.promises.unlink(input), fs.promises.unlink(output)]);
+    await Promise.allSettled([
+      fs.promises.unlink(tempFile),
+      fs.promises.unlink(outputFile)
+    ]);
   }
-}
+};
 
-async function audioCut(infile, start, end, filename) {
-  const out = path.join(os.tmpdir(), `${filename || crypto.randomUUID()}.mp3`);
-  try {
-    await new Promise((resolve, reject) => {
-      ffmpeg(infile)
-        .setStartTime(start)
-        .setDuration(end - start)
-        .noVideo()
-        .audioCodec("libmp3lame")
-        .save(out)
-        .on("end", resolve)
-        .on("error", (e) => reject(new Error(e.message)));
-    });
-    return await fs.promises.readFile(out);
-  } finally {
-    await fs.promises.unlink(out).catch(() => {});
-  }
-}
+async function createRoundSticker(mediaBuffer) {
+  const roundedSticker = await sharp(mediaBuffer)
+    .resize(512, 512) 
+    .composite([
+      {
+        input: Buffer.from(
+          '<svg><circle cx="256" cy="256" r="256" fill="white" /></svg>' 
+        ),
+        blend: 'dest-in' 
+      }
+    ])
+    .webp({ quality: 75 }) 
+    .toBuffer();
 
-module.exports = { trim, audioCut };
-
+  return roundedSticker;
+};
 
 async function cropToCircle(input) {
   try {
@@ -131,23 +113,6 @@ async function cropImage(mediaBuffer) {
   return croppedBuffer;
 };
 
-
-async function createRoundSticker(mediaBuffer) {
-  const roundedSticker = await sharp(mediaBuffer)
-    .resize(512, 512) 
-    .composite([
-      {
-        input: Buffer.from(
-          '<svg><circle cx="256" cy="256" r="256" fill="white" /></svg>' 
-        ),
-        blend: 'dest-in' 
-      }
-    ])
-    .webp({ quality: 75 }) 
-    .toBuffer();
-
-  return roundedSticker;
-};
 
 module.exports = { 
   trim, 
