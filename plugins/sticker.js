@@ -54,14 +54,20 @@ System({
    if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
    if (!message.quoted || (!message.reply_message.sticker && !message.reply_message.audio)) return await message.reply("_Reply to a sticker or audio_");
    if (message.reply_message.sticker) {
-    const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
-    return await message.send(await message.reply_message.download(), { packname: stickerPackName[0], author: stickerPackName[1] }, "sticker");
+       const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
+       const data = await message.store.loadMessage(message.jid, message.reply_message.id);
+       const audio = data?.message?.audioStickerMessage?.message?.stickerMessage?.audioMessage || data?.message?.stickerMessage?.audioMessage;
+       if (audio) {
+           const { buff } = await message.client.save({ message: { audioMessage: audio } });
+           return await message.send({ sticker: await message.reply_message.download(), audio: buff }, { packname: stickerPackName[0], author: stickerPackName[1] }, "audioSticker");
+       };
+       return await message.send(await message.reply_message.download(), { packname: stickerPackName[0], author: stickerPackName[1] }, "sticker");
    } else if (message.reply_message.audio) {
-    const buff = await message.reply_message.download();
-    const audioBuffer = Buffer.from(buff);
-    const audioResult = await toAudio(audioBuffer, 'mp4');
-    data = match ? match.split(";") : config.AUDIO_DATA.split(";");
-    return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0], body: data[1] }), { mimetype: "audio/mp4" }, "audio");
+       const buff = await message.reply_message.download();
+       const audioBuffer = Buffer.from(buff);
+       const audioResult = await toAudio(audioBuffer, 'mp4');
+       data = match ? match.split(";") : config.AUDIO_DATA.split(";");
+       return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0], body: data[1] }), { mimetype: 'audio/mpeg' }, "audio");
    };
    return message;
 });
