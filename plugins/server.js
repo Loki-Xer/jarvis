@@ -309,18 +309,6 @@ System({
         const doUpdate = ["bot", "now", "jarvis"].includes((match || "").toLowerCase().trim());
         const cmd = message.prefix ? `${message.prefix} update now` : "update now";
 
-        if (server === "RENDER") {
-            if (!doUpdate) return await message.send(`_Type *${cmd}* to redeploy the latest commit on Render._`);
-            await message.reply("_*Triggering Render deploy (clearing cache)...*_");
-            const deploy = await render.update();
-            if (!deploy) return await message.reply("*Render service not found. Check RENDER_API and RENDER_APP_NAME.*");
-            let txt = "_*Deployment started..!*_\n\n";
-            txt += `*Deploy ID:* ${deploy.id}\n*Status:* ${deploy.status}\n`;
-            if (deploy.commit) txt += `*Commit:* ${deploy.commit.message}\n`;
-            txt += `\n${deploy.link}`;
-            return await message.reply(txt);
-        }
-
         if (!(await git.checkIsRepo())) {
             await git.init();
             await git.addRemote("origin", REPO_URL);
@@ -347,6 +335,18 @@ System({
         }
 
         if (server === "HEROKU") return await heroku.update(message);
+
+
+        if (server === "RENDER") {
+            await message.reply("_*Triggering Render deploy (clearing cache)...*_");
+            const deploy = await render.update();
+            if (!deploy) return await message.reply("*Render service not found. Check RENDER_API and RENDER_APP_NAME.*");
+            let txt = "_*Deployment started..!*_\n\n";
+            txt += `*Deploy ID:* ${deploy.id}\n*Status:* ${deploy.status}\n`;
+            if (deploy.commit) txt += `*Commit:* ${deploy.commit.message}\n`;
+            txt += `\n${deploy.link}`;
+            return await message.reply(txt);
+        };
 
         if (server === "KOYEB") {
             await message.reply("_*Building preparing 𐍮*_");
