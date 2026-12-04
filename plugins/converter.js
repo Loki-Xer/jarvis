@@ -42,6 +42,7 @@ const {
     extractUrlsFromText
 } = require("./client/"); 
 const fancy = require('./client/fancy');
+const file = './plugins/client/black.jpg';
 
 
 System({
@@ -98,22 +99,10 @@ System({
     desc: 'make audio into black video',
     type: "converter"
 }, async (message) => {
-        const ffmpeg = ff();
-        if (!message.reply_message?.audio) return await message.send("_Reply to an audio message_");
-        const file = './plugins/client/black.jpg';
-        const audioFile = './lib/temp/audio.mp3';
-        fs.writeFileSync(audioFile, await message.reply_message.download());
-        ffmpeg.input(file);
-        ffmpeg.input(audioFile);
-        ffmpeg.output('./lib/temp/videoMixed.mp4');
-        ffmpeg.on('end', async () => {
-            return await message.send(fs.readFileSync('./lib/temp/videoMixed.mp4'), {}, 'video');
-        });
-        ffmpeg.on('error', async (err) => {
-            console.error('FFmpeg error:', err);
-            return await message.reply("An error occurred during video conversion.");
-        });
-        ffmpeg.run();
+    if (!message.reply_message?.audio) return await message.send("_Reply to an audio message_");
+    let audio = await message.reply_message.download();
+    const out = await addAudio(file, audio, 'image');
+    return await message.send(out, {}, "video");
 });
 
 System({
@@ -194,8 +183,9 @@ System({
         if (!output) return m.reply("*Please check your format. The correct format is .trim 0:00,1:10*"); 
         return await m.reply(output, {}, "video");
     } else if (m.reply_message.audio) {
-        const file = await toVideo(await m.reply_message.downloadAndSave());
-        const output = await trim(file, parts[0], parts[1]);
+        let audio = await m.reply_message.download();
+        const out = await addAudio(file, audio, 'image');
+        const output = await trim(out, parts[0], parts[1]);
         if (!output) return m.reply("*Please check your format. The correct format is .trim 0:00,1:10*");
         return await m.reply(output, { mimetype: "audio/mp4" }, "audio");
     }
