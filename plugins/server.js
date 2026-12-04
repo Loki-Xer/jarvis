@@ -17,6 +17,7 @@ const fs = require('fs');
 const pm2 = require("pm2");
 const git = simpleGit();
 
+
 const SECRET_REGEX = /(KEY|TOKEN|SESSION|SECRET|PASSWORD|DATABASE|API)/i;
 const isSecret = (key) => SECRET_REGEX.test(key);
 
