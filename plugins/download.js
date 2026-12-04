@@ -162,7 +162,7 @@ System({
     type: 'download',
     desc: 'instagram downloader',
 }, async (message, match) => {
-    const url = (await extractUrlsFromText(match || message.reply_message?.text))[0];
+    let url = (await extractUrlsFromText(match || message.reply_message?.text))[0];
     if (!url) return await message.reply('Please provide an Instagram *url*'); 
     if (!isUrl(url)) return await message.reply("Please provide a valid Instagram *url*");
     if (!url.includes("instagram.com")) return await message.reply("*Please provide a valid Instagram url*");
@@ -192,7 +192,7 @@ System({
     }
     return await message.reply("*done ♥️*");
   };
-  const url = (await extractUrlsFromText(match))[0];
+  let url = (await extractUrlsFromText(match))[0];
   if (!url.includes("instagram.com")) return message.reply("_*Provide a valid Instagram story URL*_");
   if (isNeedResolve(url)) url = await resolveInstagramShare(url);
   const result = await instaDL(url);
