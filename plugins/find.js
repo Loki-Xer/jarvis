@@ -44,8 +44,8 @@ System({
     desc: 'Find details of a song',
     type: 'search',
 }, async (message, match) => {
-    if (!message.quoted || (!message.reply_message.audio && !message.reply_message.video)) return await message.reply('*Reply to audio or video*');
-    const p = await message.reply_message.downloadAndSave();
+    if (!message.video && !(message.quoted && (message.reply_message.audio || message.reply_message.video))) return await message.reply('*Reply to audio or video, or send a video with this command as caption*');
+    const p = await message.downloadAndSaveMediaMessage(message.video ? message.msg : message.quoted ? message.reply_message.msg : null);
     const options = {
        host: 'identify-eu-west-1.acrcloud.com',
        endpoint: '/v1/identify',
