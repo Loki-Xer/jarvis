@@ -51,12 +51,13 @@ System({
     desc: "mp3 converter",
     type: "converter",
 }, async (message, match) => {
-   if (!(message.reply_message.video || message.reply_message.audio))
-   return await message.reply("_Reply to audio or video_");	
-   var audioResult = await toAudio(await message.reply_message.download());
-   const [firstName, author, image] = config.AUDIO_DATA.split(";");
-   const aud = await AddMp3Meta(audioResult, await getBuffer(image), { title: firstName, body: author });
-   return await message.reply(aud, { mimetype: 'audio/mpeg' }, "audio");
+    const target = message.video ? message : message.reply_message;
+    if (!(target?.video || target?.audio)) return await message.reply("_Reply to audio or video_");
+    const { buff } = await message.client.save(target);
+    const audioResult = await toAudio(buff);
+    const [firstName, author, image] = config.AUDIO_DATA.split(";");
+    const aud = await AddMp3Meta(audioResult, await getBuffer(image), { title: firstName, body: author });
+    return await message.reply(aud, { mimetype: 'audio/mpeg' }, "audio");
 });
 
 System({
@@ -246,15 +247,15 @@ System({
     type: "converter",
 }, async (message, match) => {
     const reply = message.reply_message;
-    if (!message.quoted || !(reply.audio || reply.video || reply.image)) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then reply to a *video or image* with it to mix them. Reply to another audio to change it.");   
-    if (reply.audio) {
-        const audioBuff = await reply.download();
-        audioStore.set(message.user.id, audioBuff);
-        return await message.reply("✅ Audio saved. Now reply to a *video or image* with this command.");
+    const own = message.video || message.image;
+    if (!own && !(message.quoted && (reply.audio || reply.video || reply.image))) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then send a *video or image* with this command as caption (or reply to one) to mix them. Reply to another audio to change it.");
+    if (!own && reply.audio) {
+        audioStore.set(message.user.id, await message.downloadMediaMessage(reply.msg));
+        return await message.reply("✅ Audio saved. Now send a *video or image* with this command as caption, or reply to one.");
     };
     const audio = audioStore.get(message.user.id);
-    if (!Buffer.isBuffer(audio) || !audio.length) return await message.reply("⚠️ No audio saved. Reply to an *audio* with this command first.");        
-    const media = await reply.download();
-    const out = await addAudio(media, audio, reply.video ? 'video' : 'image');
+    if (!Buffer.isBuffer(audio) || !audio.length) return await message.reply("⚠️ No audio saved. Reply to an *audio* with this command first.");
+    const media = await message.downloadMediaMessage(own ? message.msg : reply.msg);
+    const out = await addAudio(media, audio, (own ? message.video : reply.video) ? 'video' : 'image');
     return await message.send(out, {}, "video");
 });
