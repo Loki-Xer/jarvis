@@ -51,9 +51,10 @@ System({
     desc: "mp3 converter",
     type: "converter",
 }, async (message, match) => {
-    const target = message.video ? message : message.reply_message;
-    if (!(target?.video || target?.audio)) return await message.reply("_Reply to audio or video_");
-    const { buff } = await message.client.save(target);
+    if (!(message.video || message.document || message.reply_message.video || message.reply_message.audio || message.reply_message.document)) return await message.reply("_Reply to audio or video_");
+    let media = (message.video || message.document) ? message : message.quoted ? message.reply_message : null;
+    let { buff, mime } = await message.client.save(media);
+    if (!mime.startsWith('video/') && !mime.startsWith('audio/')) return await message.reply("*Only audio and video are supported !*");
     const audioResult = await toAudio(buff);
     const [firstName, author, image] = config.AUDIO_DATA.split(";");
     const aud = await AddMp3Meta(audioResult, await getBuffer(image), { title: firstName, body: author });
@@ -66,8 +67,10 @@ System({
     desc: "video into pvt converter",
     type: "converter",
 }, async (message) => {
-   if (!message.video && !message.reply_message.video) return message.reply("_*Reply to a video*_");
-   const buff = await message.downloadMediaMessage(message.video ? message.msg : message.quoted ? message.reply_message.msg : null);
+   if (!(message.video || message.document || message.reply_message.video || message.reply_message.document)) return message.reply("_*Reply to a video*_");
+   let media = (message.video || message.document) ? message : message.quoted ? message.reply_message : null;
+   let { buff, mime } = await message.client.save(media);
+   if (!mime.startsWith('video/')) return await message.reply("*Only videos are supported !*");
    return await message.reply(buff, { ptv: true }, "video");
 });
 
@@ -164,12 +167,18 @@ System({
       await setData(m.user.id, match.split(":")[1].trim(), "true", "removeBg");
       return m.reply("*Key added successfully. Now you can use rbg.*");
     }
-    if (!m.image && !m.reply_message.image) return m.reply("*Reply to an image*");
+    if (!(m.image || m.document || m.reply_message.image || m.reply_message.document)) return m.reply("*Reply to an image*");
     const db = await getData(m.user.id);
     if (!db.removeBg) return m.reply(`*Dear user, get an API key to use this command. Sign in to remove.bg and get an API key. After that, use* \n\n *${m.prefix} rbg key: _your API key_* \n\n Sign in here: https://www.remove.bg/dashboard#api-key`);
-    let buff = await removeBg(await m.downloadAndSaveMediaMessage(m.image ? m.msg : m.quoted ? m.reply_message.msg : null), db.removeBg.message);
-    if(!buff) return m.reply("*Error in api key or can't upload to remove.bg*");
-    return await m.reply(buff, {}, "image");
+    let media = (m.image || m.document) ? m : m.quoted ? m.reply_message : null;
+    let { buff, mime } = await m.client.save(media);
+    if (!mime.startsWith('image/')) return m.reply("*Only images are supported !*");
+    const tmp = `./rbg_${Date.now()}.${mime.split('/')[1]}`;
+    fs.writeFileSync(tmp, buff);
+    let out = await removeBg(tmp, db.removeBg.message);
+    fs.unlinkSync(tmp);
+    if(!out) return m.reply("*Error in api key or can't upload to remove.bg*");
+    return await m.reply(out, {}, "image");
 });
 
 System({
@@ -178,24 +187,25 @@ System({
     desc: "to trim audio/video",
     type: "converter",
 }, async (m, text) => {
-    if (!(m.video || (m.quoted && (m.reply_message.audio || m.reply_message.video)))) return m.reply("*Reply to a video/audio e.g. _.trim 0:00,1:10*");
+    if (!(m.video || m.document || (m.quoted && (m.reply_message.audio || m.reply_message.video || m.reply_message.document)))) return m.reply("*Reply to a video/audio e.g. _.trim 0:00,1:10*");
     if (!text) return m.reply("*Need query to trim e.g.: _.trim 0:00,1:10*");
     const parts = text.split(',').map(part => part.trim());
     const numberRegex = /^-?\d+(:\d+)?$/;
     const areValidNumbers = parts.every(part => numberRegex.test(part));
     if (!areValidNumbers) return m.reply("*Please check your format. The correct format is .trim 0:00,1:10*");
-    if (m.video && m.reply_message.video) {
-        const file = await m.downloadMediaMessage(m.video ? m.msg : m.quoted ? m.reply_message.msg : null);
-        const output = await trim(file, parts[0], parts[1]);
+    let media = (m.video || m.document) ? m : m.quoted ? m.reply_message : null;
+    let { buff, mime } = await m.client.save(media);
+    if (mime.startsWith('video/')) {
+        const output = await trim(buff, parts[0], parts[1]);
         if (!output) return m.reply("*Please check your format. The correct format is .trim 0:00,1:10*"); 
         return await m.reply(output, {}, "video");
-    } else if (m.reply_message.audio) {
-        let audio = await m.reply_message.download();
-        const out = await addAudio(file, audio, 'image');
+    } else if (mime.startsWith('audio/')) {
+        const out = await addAudio(file, buff, 'image');
         const output = await trim(out, parts[0], parts[1]);
         if (!output) return m.reply("*Please check your format. The correct format is .trim 0:00,1:10*");
         return await m.reply(output, { mimetype: "audio/mp4" }, "audio");
-    }
+    };
+    return await m.reply("*Only audio and video are supported !*");
 });
 
 System({
@@ -230,12 +240,15 @@ System({
     desc: "To upscale image", 
     type: "converter",
 }, async (m, match) => {
-    if (!m.image && !m.reply_message.image) return m.reply("*Reply to an image*");
+    if (!(m.image || m.document || m.reply_message.image || m.reply_message.document)) return m.reply("*Reply to an image*");
+    let media = (m.image || m.document) ? m : m.quoted ? m.reply_message : null;
+    let { buff, mime } = await m.client.save(media);
+    if (!mime.startsWith('image/')) return m.reply("*Only images are supported !*");
     const msg = await m.reply("*Upscaled image it can take upto 3 minutes*");
-    let buff = await upscaleImage(await m.downloadMediaMessage(m.image ? m.msg : m.quoted ? m.reply_message.msg : null));
-    if(!buff) return m.reply("*Error occurred while upscaling the image*");
+    let out = await upscaleImage(buff);
+    if(!out) return m.reply("*Error occurred while upscaling the image*");
     await msg.edit("*Almost done*");
-    await m.reply(buff, {}, "image");
+    await m.reply(out, {}, "image");
     return await msg.edit("*Upscaled image*");
 });
 
@@ -247,15 +260,17 @@ System({
     type: "converter",
 }, async (message, match) => {
     const reply = message.reply_message;
-    const own = message.video || message.image;
-    if (!own && !(message.quoted && (reply.audio || reply.video || reply.image))) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then send a *video or image* with this command as caption (or reply to one) to mix them. Reply to another audio to change it.");
-    if (!own && reply.audio) {
-        audioStore.set(message.user.id, await message.downloadMediaMessage(reply.msg));
+    const own = message.video || message.image || message.document;
+    if (!own && !(message.quoted && (reply.audio || reply.video || reply.image || reply.document))) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then send a *video or image* with this command as caption (or reply to one) to mix them. Reply to another audio to change it.");
+    let media = own ? message : reply;
+    let { buff, mime } = await message.client.save(media);
+    if (mime.startsWith('audio/')) {
+        audioStore.set(message.user.id, buff);
         return await message.reply("✅ Audio saved. Now send a *video or image* with this command as caption, or reply to one.");
     };
+    if (!mime.startsWith('video/') && !mime.startsWith('image/')) return await message.reply("*Only audio, video and images are supported !*");
     const audio = audioStore.get(message.user.id);
     if (!Buffer.isBuffer(audio) || !audio.length) return await message.reply("⚠️ No audio saved. Reply to an *audio* with this command first.");
-    const media = await message.downloadMediaMessage(own ? message.msg : reply.msg);
-    const out = await addAudio(media, audio, (own ? message.video : reply.video) ? 'video' : 'image');
+    const out = await addAudio(buff, audio, mime.startsWith('video/') ? 'video' : 'image');
     return await message.send(out, {}, "video");
 });
