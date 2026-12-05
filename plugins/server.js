@@ -387,33 +387,23 @@ System({
   type: "server",
   desc: "change work type",
 }, async (message, value) => {
-  if (!value) {
-    return message.isGroup
-      ? await message.send("Choose mode", { values: [{ displayText: "private", id: "mode private" }, { displayText: "public", id: "mode public" }], onlyOnce: true, withPrefix: true, participates: [message.sender] }, "poll")
-      : await message.reply("_*mode private/public*_");
-  }
-  const workType = value.trim().toLowerCase();
-  if (workType !== "public" && workType !== "private") return await message.reply("_*mode private/public*_");
-  await message.send(`_*Work type changed to ${workType}*_`);
-  let env;
-  switch (message.client.server) {
-    case "HEROKU":
-      env = await heroku.setVar("WORK_TYPE", workType);
-      break;
-    case "KOYEB":
-      env = await koyeb.setVar("WORK_TYPE", workType);
-      break;
-    case "RENDER":
-      env = await render.setVar("WORK_TYPE", workType);
-      break;
-    case "RAILWAY":
-      env = await railway.setVar("WORK_TYPE", workType, message);
-      break;
-    default:
-      env = await changeVar("WORK_TYPE", workType);
-      if (!env) return await message.send("*Error in changing variable*");
-      await setData("WORK_TYPE", workType, !!workType, "vars");
-      await bot.restart();
-  }
-  if (!env) return await message.reply("*Error in changing variable*");
+    let Mode = Config.WORK_TYPE.toLowerCase().replace(/^./, c => c.toUpperCase());
+    if (!value) return await message.send(`Mode (Current: ${Mode})`, { values: [{ displayText: "Private", id: "mode private" }, { displayText: "Public", id: "mode public" }], onlyOnce: true, withPrefix: true, participates: [message.sender]}, "poll");
+    const workType = value.trim().toLowerCase();
+    if (workType !== "public" && workType !== "private") return await message.reply("_*mode private/public*_");
+    if (workType === Mode.toLowerCase()) return await message.reply(`Already ${workType}`);
+    await message.send(`_*Work type changed to ${workType}*_`);
+    let env;
+    switch (message.client.server) {
+        case "HEROKU": env = await heroku.setVar("WORK_TYPE", workType); break;
+        case "KOYEB": env = await koyeb.setVar("WORK_TYPE", workType); break;
+        case "RENDER": env = await render.setVar("WORK_TYPE", workType); break;
+        case "RAILWAY": env = await railway.setVar("WORK_TYPE", workType, message); break;
+        default:
+            env = await changeVar("WORK_TYPE", workType);
+            if (!env) return await message.send("*Error in changing variable*");
+            await setData("WORK_TYPE", workType, !!workType, "vars");
+            await bot.restart();
+    };
+    if (!env) return await message.reply("*Error in changing variable*");
 });
