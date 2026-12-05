@@ -87,10 +87,16 @@ System({
     desc: "Changes sticker to Video",
     type: "converter",
 }, async (message) => {
-   if (!message.reply_message?.sticker) return await message.reply("_Reply to a sticker_");
-   if (!message.reply_message.isAnimatedSticker) return await message.reply("_Reply to an animated sticker message_");
-   let buffer = await webp2mp4(await message.reply_message.download());
-   return await message.send(buffer, {}, "video");
+    if (!message.reply_message?.sticker) return await message.reply("_Reply to a sticker_");
+    if (!message.reply_message.isAnimatedSticker) return await message.reply("_Reply to an animated sticker message_");
+    const data = await message.store.loadMessage(message.jid, message.reply_message.id);
+    const audio = data?.message?.audioStickerMessage?.message?.stickerMessage?.audioMessage || data?.message?.stickerMessage?.audioMessage;
+    let buffer = await webp2mp4(await message.reply_message.download());
+    if (audio) {
+        const { buff } = await message.client.save({ message: { audioMessage: audio } });
+        buffer = await addAudio(buffer, buff, 'video');
+    };
+    return await message.send(buffer, {}, "video");
 });
 
 System({
