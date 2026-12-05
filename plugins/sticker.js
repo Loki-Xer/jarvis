@@ -77,8 +77,7 @@ System({
        };
        return await message.send(await message.reply_message.download(), { packname: stickerPackName[0], author: stickerPackName[1] }, "sticker");
    } else if (message.reply_message.audio) {
-       const buff = await message.reply_message.download();
-       const audioBuffer = Buffer.from(buff);
+       const audioBuffer = await message.reply_message.download();
        const audioResult = await toAudio(audioBuffer, 'mp4');
        data = match ? match.split(";") : config.AUDIO_DATA.split(";");
        return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0], body: data[1] }), { mimetype: 'audio/mpeg' }, "audio");
