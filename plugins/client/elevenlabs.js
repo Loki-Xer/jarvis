@@ -6,16 +6,21 @@ let elevenLabsVoiceCache = null;
 
 async function getElevenLabsVoices() {
   if (elevenLabsVoiceCache) return elevenLabsVoiceCache;
-  const { data } = await axios.get(`${BASE}/v2/voices`, {
-    headers: { "xi-api-key": ELEVENLABS },
-    params: { page_size: 100 },
-  });
-  elevenLabsVoiceCache = {};
-  for (const v of data.voices) {
-    const key = v.name.split(/[\s-]/)[0].toLowerCase();
-    elevenLabsVoiceCache[key] = v.voice_id;
+  try {
+    const { data } = await axios.get(`${BASE}/v2/voices`, {
+      headers: { "xi-api-key": ELEVENLABS },
+      params: { page_size: 100 },
+    });
+    const voices = {};
+    for (const v of data.voices) {
+      const key = v.name.split(/[\s-]/)[0].toLowerCase();
+      voices[key] = v.voice_id;
+    }
+    elevenLabsVoiceCache = voices;
+    return voices;
+  } catch (error) {
+    return {};
   }
-  return elevenLabsVoiceCache;
 }
 
 async function elevenlabs(match) {
@@ -49,7 +54,6 @@ async function elevenlabs(match) {
 
     return response.data || false;
   } catch (error) {
-    elevenLabsVoiceCache = null;
     return false;
   }
 }
