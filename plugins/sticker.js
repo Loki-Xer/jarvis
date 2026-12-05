@@ -34,7 +34,12 @@ System({
             stickers.push({ data: buff, emojis: ["😀"], packname: stickerPackName[0], author: stickerPackName[1] });
         };
         if (!stickers.length) return await message.reply("_Album media not found_");
-        return await message.reply({ name: stickerPackName[0], publisher: stickerPackName[1], description: stickerPackName[2] || "ᴍᴀᴅᴇ ᴡɪᴛʜ ❤️", stickers }, "stickerPack");
+        const chunks = [];
+        for (let i = 0; i < stickers.length; i += 30) chunks.push(stickers.slice(i, i + 30));
+        for (let i = 0; i < chunks.length; i++) {
+            await message.reply({ name: chunks.length > 1 ? `${stickerPackName[0]} ${i + 1}` : stickerPackName[0], publisher: stickerPackName[1], description: stickerPackName[2] || "ᴍᴀᴅᴇ ᴡɪᴛʜ ❤️", stickers: chunks[i] }, "stickerPack");
+        };
+        return true;
     };
     let media = types.includes(message.type) ? message : message.reply_message;
     let { buff, mime } = await message.client.save(media);
