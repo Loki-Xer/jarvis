@@ -29,7 +29,7 @@ System({
         if (!album?.length) return await message.reply("_Album media not found_");
         const stickers = [];
         for (const m of album) {
-            const { buff, mime } = await message.client.save({ key: m.key, message: message.client.unwrap(m.message) });
+            const { buff, mime } = await message.client.save(m);
             if (!mime.startsWith('image/') && !mime.startsWith('video/')) continue;
             stickers.push({ data: buff, emojis: ["😀"], packname: stickerPackName[0], author: stickerPackName[1] });
         };
@@ -131,7 +131,7 @@ System({
         let media = await message.downloadMediaMessage(message.reply_message);
         return await message.send(await createRoundSticker(media), { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "sticker");
     };
-    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []).map((m) => ({ key: m.key, message: message.client.unwrap(m.message) })) : [types.includes(message.type) ? message : message.reply_message];
+    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []) : [types.includes(message.type) ? message : message.reply_message];
     if (!list.length) return await message.reply("_Album media not found_");
     for (const m of list) {
         const { buff, mime } = await message.client.save(m);
@@ -152,7 +152,7 @@ System({
     if (!(types.includes(message.type) || (message.quoted && (types.includes(message.reply_message.type) || message.reply_message.sticker)))) return await message.reply("_*Reply to photo or sticker*_");
     if (message.reply_message?.isAnimatedSticker) return await message.reply("_Reply to a non-animated sticker message_");
     if (message.quoted && message.reply_message.sticker) return await message.send(await cropImage(await webpToPng(await message.reply_message.downloadAndSave())), { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "sticker");
-    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []).map((m) => ({ key: m.key, message: message.client.unwrap(m.message) })) : [types.includes(message.type) ? message : message.reply_message];
+    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []) : [types.includes(message.type) ? message : message.reply_message];
     if (!list.length) return await message.reply("_Album media not found_");
     for (const m of list) {
         const { buff, mime } = await message.client.save(m);
@@ -171,7 +171,7 @@ System({
 }, async (message, match) => {
     const types = ["videoMessage", "documentMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return await message.reply("_Reply to a video to create a sticker from its audio_");
-    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []).map((m) => ({ key: m.key, message: message.client.unwrap(m.message) })) : [types.includes(message.type) ? message : message.reply_message];
+    const list = message.quoted && message.reply_message.type === "albumMessage" ? (message.store.album.get(message.reply_message.id) || []) : [types.includes(message.type) ? message : message.reply_message];
     if (!list.length) return await message.reply("_Album media not found_");
     for (const m of list) {
         const { buff, mime } = await message.client.save(m);
