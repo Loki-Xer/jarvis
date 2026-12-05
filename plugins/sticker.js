@@ -52,7 +52,7 @@ System({
 }, async (message, match) => {
    let data;
    if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
-   if (!message.quoted || (!message.reply_message.sticker && !message.reply_message.audio)) return await message.reply("_Reply to a sticker or audio_");
+   if (!message.quoted || !["stickerMessage", "stickerPackMessage", "audioMessage"].includes(message.reply_message.type)) return await message.reply("_Reply to a sticker, sticker pack or audio_");
    if (message.reply_message.sticker) {
        const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
        const data = await message.store.loadMessage(message.jid, message.reply_message.id);
@@ -68,6 +68,12 @@ System({
        const audioResult = await toAudio(audioBuffer, 'mp4');
        data = match ? match.split(";") : config.AUDIO_DATA.split(";");
        return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0], body: data[1] }), { mimetype: 'audio/mpeg' }, "audio");
+    } else {
+       const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
+       const pack = await message.client.downloadStickerPack(message.reply_message.msg);
+       if (!pack?.stickers?.length) return await message.reply("_Failed to download the sticker pack_");
+       const stickers = pack.stickers.map((s) => ({ data: s.buffer, emojis: s.emojis?.length ? s.emojis : ["😀"], packname: stickerPackName[0], author: stickerPackName[1] }));
+       return await message.reply({ name: stickerPackName[0] || pack.pack.name, publisher: stickerPackName[1] || pack.pack.publisher, description: stickerPackName[2] || pack.pack.description, cover: pack.tray, stickers }, "stickerPack");
    };
    return message;
 });
