@@ -87,7 +87,7 @@ System({
        const pack = await message.client.downloadStickerPack(message.reply_message.msg);
        if (!pack?.stickers?.length) return await message.reply("_Failed to download the sticker pack_");
        const stickers = pack.stickers.map((s) => ({ data: s.buffer, emojis: s.emojis?.length ? s.emojis : ["😀"], packname: stickerPackName[0], author: stickerPackName[1] }));
-       return await message.reply({ name: stickerPackName[0] || pack.pack.name, publisher: stickerPackName[1] || pack.pack.publisher, description: stickerPackName[2] || pack.pack.description, cover: pack.tray, stickers }, "stickerPack");
+       return await message.reply({ name: stickerPackName[0] || pack.pack.name, publisher: stickerPackName[1] || pack.pack.publisher, description: stickerPackName[2] || pack.pack.description, cover: stickerPackName[3] || pack.tray, stickers }, "stickerPack");
    };
    return message;
 });
