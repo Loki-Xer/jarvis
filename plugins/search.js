@@ -26,21 +26,7 @@ System({
   let msg = await message.send(`Downloading ${imageCount} images of *${query}*`);
   let urls = await bing(query, { limit: imageCount });
   if (!urls.length) return await message.send("*No images found*");
-  for (let url of urls) {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      try {
-          await message.sendFromUrl(url.image, {
-              caption: url.title
-          });
-      } catch (e) {
-          if (!url.thumbnail) continue;
-          try {
-              await message.sendFromUrl(url.thumbnail, { 
-                caption: url.title 
-              });
-          } catch {}
-      }
-  };
+  await message.send(urls.map(u => ({ image: { url: u.image }, caption: u.title })), "album");
   return await msg.edit("*Downloaded*");
 });
 
