@@ -137,9 +137,11 @@ System({
         await message.client.removeProfilePicture(message.jid);
         return await message.reply("_Group Profile Picture Removed_");
     }
-    if (!message.reply_message?.image) return await message.reply("_Reply to a photo_");
-    const media = await message.reply_message.download();
-    await message.client.updateProfile(media, message.jid);
+    if (!(message.document || message.image  || message.reply_message.image || message.reply_message.document)) return await message.reply("_Reply to photo_"); 
+    let media = (message.image || message.document)? message : message.quoted? message.reply_message : null;  
+    let { buff, mime } = await message.client.save(media);
+    if (!mime.startsWith('image/')) return await message.reply('*Only images are supported !*');  
+    await message.client.updateProfile(buff, message.jid);
     return await message.send("_Group Profile Picture Updated_");
 });
 
