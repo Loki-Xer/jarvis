@@ -2,20 +2,20 @@ const axios = require("axios");
 const { ELEVENLABS } = require("../../config");
 
 const BASE = "https://api.elevenlabs.io";
-let voiceCache = null;
+let elevenLabsVoiceCache = null;
 
-async function getVoices() {
-  if (voiceCache) return voiceCache;
+async function getElevenLabsVoices() {
+  if (elevenLabsVoiceCache) return elevenLabsVoiceCache;
   const { data } = await axios.get(`${BASE}/v2/voices`, {
     headers: { "xi-api-key": ELEVENLABS },
     params: { page_size: 100 },
   });
-  voiceCache = {};
+  elevenLabsVoiceCache = {};
   for (const v of data.voices) {
     const key = v.name.split(/[\s-]/)[0].toLowerCase();
-    voiceCache[key] = v.voice_id;
+    elevenLabsVoiceCache[key] = v.voice_id;
   }
-  return voiceCache;
+  return elevenLabsVoiceCache;
 }
 
 async function elevenlabs(match) {
@@ -27,7 +27,7 @@ async function elevenlabs(match) {
     const voiceKey = parts[1]?.toLowerCase().trim() || "adam";
     if (!text) return false;
 
-    const voices = await getVoices();
+    const voices = await getElevenLabsVoices();
     const voiceId = voices[voiceKey] || (voiceKey.length > 15 ? parts[1].trim() : null);
     if (!voiceId) return false;
 
@@ -49,9 +49,9 @@ async function elevenlabs(match) {
 
     return response.data || false;
   } catch (error) {
-    voiceCache = null; // retry the voice list next time
+    elevenLabsVoiceCache = null;
     return false;
   }
 }
 
-module.exports = { elevenlabs };
+module.exports = { elevenlabs, getElevenLabsVoices };
