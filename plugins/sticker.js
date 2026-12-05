@@ -21,11 +21,23 @@ System({
     type: "converter",
     desc: "Converts Photo or video to sticker",
 }, async (message, match) => {
-   if (!(message.document || message.image || message.video || message.reply_message.video || message.reply_message.image || message.reply_message.document)) return await message.reply("_Reply to document/photo/video_"); 
-   let media = (message.video || message.image || message.document)? message : message.quoted? message.reply_message : null;  
-   let { buff, mime } = await message.client.save(media);
-   if (!mime.startsWith('image/') && !mime.startsWith('video/')) return await message.reply('*Only images and videos are supported !*');  
-   return await message.send(buff, { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "sticker");
+    const types = ["documentMessage", "imageMessage", "videoMessage", "albumMessage"];
+    if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return await message.reply("_Reply to document/photo/video_");
+    if (message.quoted && message.reply_message.type === "albumMessage") {
+        const album = message.store.album.get(message.reply_message.id);
+        if (!album?.length) return await message.reply("_Album media not found_");
+        const stickers = [];
+        for (const m of album) {
+            const { buff, mime } = await message.client.save({ key: m.key, message: message.client.unwrap(m.message) });
+            if (!mime.startsWith('image/') && !mime.startsWith('video/')) continue;
+            stickers.push({ data: buff, emojis: ["😀"], packname: stickerPackName[0], author: stickerPackName[1] });
+        };
+        if (!stickers.length) return await message.reply("_Album media not found_");
+        return await message.reply({ name: stickerPackName[0], publisher: stickerPackName[1], description: stickerPackName[2], stickers }, "stickerPack");
+    };
+    let { buff, mime } = await message.client.save(media);
+    if (!mime.startsWith('image/') && !mime.startsWith('video/')) return await message.reply('*Only images and videos are supported !*');  
+    return await message.send(buff, { packname: stickerPackNameParts[0], author: stickerPackNameParts[1] }, "sticker");
 });
 
 System({
