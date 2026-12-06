@@ -89,7 +89,8 @@ System({
     const koyebEnv = await koyeb.setVar(KEY, value);
     await m.reply(koyebEnv);
   } else if (m.client.server === "RAILWAY") {
-    await railway.setVar(KEY, value, m);
+    await railway.setVar(KEY, value);
+    await m.send(`*_Successfully Set_* *${KEY}:${value}*\n_Restaring..._`);
   } else {
     const env = await changeVar(KEY, value);
     if (!env) return await m.send("*Error in changing variable*");
@@ -129,7 +130,8 @@ System({
       await koyeb.setVar(key, null);
       await message.reply(`_*deleted var ${key}*_`);
     } else if (message.client.server === "RAILWAY") {
-      await railway.setVar(key, null, message);
+      await railway.delVar(key);
+      await message.reply(`_*deleted var ${key}*_`);
     } else {
       const env = await changeVar(key, "");
       if (!env) return await message.reply("*Error in deleting variable*");
@@ -257,7 +259,7 @@ System({
     } else if (message.client.server === "RENDER") {
       await render.setVar("SUDO", setSudo);
     } else if (message.client.server === "RAILWAY") {
-      await railway.setVar("SUDO", setSudo, message);
+      await railway.setVar("SUDO", setSudo);
     } else {
       const env = await changeVar("SUDO", setSudo);
       if (!env) return await message.send("*Error set sudo*");
@@ -288,7 +290,7 @@ System({
   } else if (m.client.server === "RENDER") {
     await render.setVar("SUDO", newSudoList);
   } else if (m.client.server === "RAILWAY") {
-    await railway.setVar("SUDO", newSudoList, m);
+    await railway.setVar("SUDO", newSudoList);
   } else {
     const env = await changeVar("SUDO", newSudoList);
     if (!env) return await m.send("*Error set sudo*");
@@ -398,7 +400,7 @@ System({
         case "HEROKU": env = await heroku.setVar("WORK_TYPE", workType); break;
         case "KOYEB": env = await koyeb.setVar("WORK_TYPE", workType); break;
         case "RENDER": env = await render.setVar("WORK_TYPE", workType); break;
-        case "RAILWAY": env = await railway.setVar("WORK_TYPE", workType, message); break;
+        case "RAILWAY": env = await railway.setVar("WORK_TYPE", workType); break;
         default:
             env = await changeVar("WORK_TYPE", workType);
             if (!env) return await message.send("*Error in changing variable*");
