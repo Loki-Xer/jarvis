@@ -13,6 +13,7 @@ const generalOptions = {
   STARTING_MSG: "Starting message",
 };
 
+
 const statusOptions = {
   STATUS_REACTION: "Status reaction",
   STATUS_REPLY: "Status reply",
@@ -31,10 +32,19 @@ function settingsToggle(key, name, enabled) {
 function getSettingsValues(Config) {
   const values = [];
 
+  
+  const isPublic = String(Config.WORK_TYPE).toLowerCase() === "public";
+  values.push({
+    displayText: `Mode ${isPublic ? "private" : "public"}`,
+    id: `mode ${isPublic ? "private" : "public"}`,
+  });
+
+  
   for (const [key, name] of Object.entries(generalOptions)) {
     values.push(settingsToggle(key, name, isOn(Config[key])));
   }
 
+  
   const rejectOn = isOn(Config.REJECT_CALL);
   values.push(settingsToggle("REJECT_CALL", "Reject calls", rejectOn));
   if (rejectOn) {
@@ -44,6 +54,8 @@ function getSettingsValues(Config) {
   
   const statusViewOn = !isOff(Config.STATUS_VIEW);
   values.push(settingsToggle("STATUS_VIEW", "Status view", statusViewOn));
+
+  
   values.push(settingsToggle("SAVE_STATUS", "Save status", isOn(Config.SAVE_STATUS)));
 
   if (statusViewOn) {
