@@ -15,6 +15,7 @@ const { version } = require('../package.json');
 const simpleGit = require("simple-git");
 const fs = require('fs');
 const pm2 = require("pm2");
+const { getSettingsValues } = require("./client/");
 const git = simpleGit();
 
 
@@ -408,4 +409,14 @@ System({
             await bot.restart();
     };
     if (!env) return await message.reply("*Error in changing variable*");
+});
+
+System({
+    pattern: "settings",
+    fromMe: true,
+    type: "server",
+    desc: "Toggle bot settings with a poll",
+}, async (message) => {
+    const values = getSettingsValues(Config);
+    return await message.send(`*Jarvis Settings 🫟*\n\n_v${version}_\n\nTap an option to toggle it on/off`, { values, onlyOnce: true, withPrefix: true, participates: [message.sender], quoted: message }, "poll");
 });
