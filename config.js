@@ -57,7 +57,7 @@ module.exports = {
   RENDER_API: process.env.RENDER_API || process.env.RENDER_API_KEY,
   RENDER_APP_NAME: process.env.RENDER_APP_NAME || process.env.RENDER_NAME,
   SAVE_STATUS: toBool(process.env.SAVE_STATUS || "false"),
-  SESSION_ID: process.env.SESSION_ID || '',
+  SESSION_ID: process.env.SESSION_ID || process.env.SESSION || '',
   STARTING_MSG: toBool(process.env.STARTING_MSG || "false"),
   STATUS_REACTION: toBool(process.env.STATUS_REACTION || "false"),
   STATUS_REACTION_EMOJI: process.env.STATUS_REACTION_EMOJI || "🍉,🍓",
