@@ -1,4 +1,5 @@
 const { Sequelize } = require('sequelize');
+const MongoSequelize = require('./lib/database/mongo');
 const { loadEnv } = require("jarvis-md");
 const fs = require('fs');
 
@@ -31,7 +32,7 @@ module.exports = {
   CALL_BLOCK: toBool(process.env.CALL_BLOCK || "false"),
   CHANNEL_REACTION: toBool(process.env.CHANAL_REACTION || "false"),
   CMD_REACTION: toBool(process.env.CMD_REACTION || 'true'),
-  DATABASE: DATABASE_URL === "./database.db" ? new Sequelize({ dialect: "sqlite", storage: DATABASE_URL, logging: false }) : new Sequelize(DATABASE_URL, {dialect: "postgres", ssl: true, protocol: "postgres", dialectOptions: { native: true, ssl: { require: true, rejectUnauthorized: false },}, logging: false }),
+  DATABASE: MongoSequelize.isMongoUrl(DATABASE_URL) ? new MongoSequelize(DATABASE_URL) : DATABASE_URL === "./database.db" ? new Sequelize({ dialect: "sqlite", storage: DATABASE_URL, logging: false }) : new Sequelize(DATABASE_URL, {dialect: "postgres", ssl: true, protocol: "postgres", dialectOptions: { native: true, ssl: { require: true, rejectUnauthorized: false },}, logging: false }),
   DISABLE_GRP: toBool(process.env.DISABLE_GRP || "false"),
   DISABLE_PM: toBool(process.env.DISABLE_PM || "false"),
   ELEVENLABS: process.env.ELEVENLABS || "sk_c7a40b212be5570d6f554646775093fff80c7cae637bdc94",
