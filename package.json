@@ -42,6 +42,7 @@
         "jarvis-md": "^1.0.7",
         "libphonenumber-js": "^1.12.6",
         "link-preview-js": "^3.0.4",
+        "mongodb": "^7.10.0",
         "node-cron": "^3.0.3",
         "node-webpmux": "^3.2.0",
         "pg": "^8.7.3",
