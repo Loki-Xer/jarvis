@@ -92,6 +92,7 @@ System({
     const total = result.stickers.length;
     await message.reply(`*Pack :* ${result.title}\n*Total stickers :* ${total}\n_Sending as sticker pack..._`);
     const items = await Promise.all(result.stickers.map(async (s) => {
+		await sleep(1500);
         const f = await getJson(`https://api.telegram.org/bot${config.TGTOKEN}/getFile?file_id=${s.file_id}`);
         return {
             data: `https://api.telegram.org/file/bot${config.TGTOKEN}/${f.result.file_path}`,
