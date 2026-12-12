@@ -8,9 +8,9 @@
     "type": "commonjs",
     "private": true,
     "scripts": {
-        "start": "node lib/nativefix.js && pm2 start . --attach --name jarvis",
+        "start": "pm2 start . --attach --name jarvis",
         "stop": "pm2 stop jarvis",
-        "dev": "node lib/nativefix.js && node index.js",
+        "dev": "node index.js",
         "restart": "pm2 restart jarvis",
         "logs": "pm2 logs jarvis",
         "status": "pm2 status"
