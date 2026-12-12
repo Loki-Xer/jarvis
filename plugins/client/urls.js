@@ -44,6 +44,10 @@ const platforms = [
     ],
   },
   {
+    name: "Snapchat",
+    domains: ["snapchat.com"],
+  },
+  {
     name: "TikTok",
     domains: [
       "tiktok.com", "vm.tiktok.com", "vt.tiktok.com", "m.tiktok.com",
