@@ -63,6 +63,13 @@ System({
         const result = await pinDl(url);
         return await message.sendFromUrl(result.url, { caption: "_*downloaded 🤍*_" });
       }
+    } else if (platform.name === "Snapchat") {
+      const { result } = await getJson(api + "download/snapchat?url=" + encodeURIComponent(url));
+      if (!result || result.length === 0) return false;
+      for (const item of result) {
+        if (item?.url) await message.sendFromUrl(item.url, { quoted: message.data });
+      }
+      return true;
     } else if (platform.name === "TikTok") {
       const data = await tiktokDl(url);
       var vidd = data.data.find(item => item.type === 'nowatermark_hd');
