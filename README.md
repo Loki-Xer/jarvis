@@ -33,7 +33,7 @@
 
 ***
 
-###### ⓘ Storage Configuration: Choose a database solution that matches your hosting environment. Cloud deployments should use a PostgreSQL connection string (DATABASE_URL), while self-hosted VPS instances can store data locally.
+###### ⓘ Storage Configuration: Choose a database that matches your hosting environment. Cloud deployments should use a PostgreSQL or MongoDB connection string (DATABASE_URL), while self-hosted VPS instances can store data locally.
 
 ***
 ### Dependencies !!
@@ -42,7 +42,7 @@
 * Git
 * FFmpeg
 * PM2 (for process management)
-* Database URL (postgreSQL - for cloud deployments)
+* Database URL (PostgreSQL or MongoDB - for cloud deployments)
 
 
 ***
