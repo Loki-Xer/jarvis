@@ -332,7 +332,14 @@ System({
 
         if (!doUpdate) {
             if (!hasHead) return await message.send(`_Bot is not synced with the repo._\n\n _type *${cmd}*_`);
-            let list = "*Updates available for Jarvis-md* \n\n";
+            let remoteVersion = version;
+            try {
+                remoteVersion = JSON.parse(await git.show([`origin/${branch}:package.json`])).version || version;
+            } catch {}
+            const isNewVersion = remoteVersion !== version;
+            let list = isNewVersion
+                ? `*New version available for Jarvis-md*\n\n_v${version} ➜ v${remoteVersion}_\n\n`
+                : `*Beta update available for Jarvis-md*\n\n_v${version} (beta)_\n\n`;
             commits.all.forEach((c, i) => (list += `${i + 1} ●  ${c.message}\n`));
             return await message.send(`${list}\n\n _type *${cmd}*_`);
         }
