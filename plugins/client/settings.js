@@ -15,6 +15,7 @@ const generalOptions = {
   READ_MSG: "Read messages",
   STARTING_MSG: "Starting message",
   VIEWONES: "View once",
+  REJECT_GROUP_CALL: "Reject group calls"
 };
 
 

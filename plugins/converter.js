@@ -43,7 +43,7 @@ const {
     extractUrlsFromText
 } = require("./client/"); 
 const fancy = require('./client/fancy');
-const file = './plugins/client/black.jpg';
+const file = './plugins/assets/black.jpg';
 
 
 System({

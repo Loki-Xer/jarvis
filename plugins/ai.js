@@ -22,20 +22,43 @@ System({
    if (match && m.quoted && match !== m.reply_message?.text) match += "\n" + m.reply_message.text;
    if (!match) return m.reply("_*need query !!*_\n_*eg: .chatgpt create a simple html page*_");
    const res = await chatgpt(match);
-   return await m.send(res.response, { contextInfo: { forwardingScore: 1, isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: "120363197401188542@newsletter", newsletterName: "chatgpt" }}});
+   return await m.send(res.response, { 
+       contextInfo: { 
+           forwardingScore: 1, 
+           isForwarded: true, 
+           forwardedNewsletterMessageInfo: { 
+               newsletterJid: "120363197401188542@newsletter", 
+               newsletterName: "chatgpt"
+           }
+       }
+   });
 });
 
 System({
-   pattern: 'gemini',
-   fromMe: isPrivate,
-   desc: 'Chat with gemini ai',
-   type: 'ai',
+  pattern: 'gemini',
+  fromMe: isPrivate,
+  desc: 'Chat with gemini ai',
+  type: 'ai',
 }, async (message, match) => {
-  match = match || message.reply_message.text;
-  if (!(match || message.quoted) || (message.quoted && !message.reply_message.image)) return message.reply("_*Need Prompt !!*_\n_*eg: .gemini who is iron man?*_\n _For image you have to Reply to an image and also give a prompt_");
-  const path = message.quoted && message.reply_message?.image ? await message.reply_message.downloadAndSaveMedia() : null;
-  const res = await gemini(match, path);
-  return await message.send(res, { contextInfo: { forwardingScore: 1, isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363197401188542@newsletter', newsletterName: 'ɢᴇᴍɪɴɪ ᴀɪ' } } });
+    const types = ["imageMessage", "videoMessage", "stickerMessage", "documentMessage", "audioMessage"];
+    const direct = types.includes(message.type);
+    if (message.type === "albumMessage" || message.reply_message?.type === "albumMessage") return message.reply("*Reply to One image*");
+    const hasMedia = direct || (message.quoted && types.includes(message.reply_message.type));
+    match = match || message.reply_message.text;
+    if (!match) return message.reply("_*Need Prompt !!*_\n_*eg: .gemini who is iron man?*_\n _Reply to an image, video, sticker or document and add a prompt_");
+    const { buff, mime } = hasMedia ? await message.client.save(direct ? message : message.reply_message) : {};
+    if (hasMedia && !(/^(image|video|audio)\//.test(mime) || mime === "application/pdf" || mime.startsWith("text/"))) return message.reply("_Unsupported file. Use image, video, sticker, audio, PDF or text file_");
+    const res = await gemini(match, hasMedia ? [{ buff, mime }] : []);
+    return message.send(res.text, { 
+        contextInfo: { 
+            forwardingScore: 1, 
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+                newsletterJid: "120363197401188542@newsletter",
+                newsletterName: "ɢᴇᴍɪɴɪ ᴀɪ"
+            }
+        }
+    });
 });
 
 System({
