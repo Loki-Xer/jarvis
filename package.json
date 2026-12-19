@@ -54,6 +54,7 @@
         "sqlite3": "^5.0.11"
     },
     "allowScripts": {
+        "baileys": true,
         "esbuild@0.28.2": true,
         "protobufjs@7.6.6": true,
         "sharp@0.34.5": true,
