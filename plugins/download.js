@@ -9,7 +9,7 @@ Jarvis - Loki-Xer
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
-const { System, isPrivate, config, toAudio, instaDL, aptoide, pinDl, spotifyMetaData, getPlaylistData, tiktokDl, spotifyAlbum } = require("../lib/");
+const { System, isPrivate, config, toAudio, instaDL, aptoide, pinDl, spotifyMetaData, getPlaylistData, tiktokDl, spotifyAlbum, twitterDl } = require("../lib/");
 const { extractUrlsFromText, sleep, getJson, isUrl, IronMan, getBuffer, resolveInstagramShare, isNeedResolve } = require('./client/');
 
 System({
@@ -254,8 +254,11 @@ System({
     match = message.quoted && message.reply_message.text ? message.reply_message.text : match;
     if (!match || !match.includes('x.com')) return await message.send("_Need a x(twitter) media url_");
     const url = (await extractUrlsFromText(match))[0];
-    const fek = await getJson(IronMan(`ironman/dl/x?url=${encodeURIComponent(url)}`));
-    return await message.sendFromUrl(fek.download);
+	const result = await twitterDl(url);
+	if (!result || result.length === 0) return await message.reply("*Exᴀᴍᴘʟᴇ: .story username/link*");
+	if(result.length === 1) return await message.sendFromUrl(result[0].url, { caption: "*done ♥️*", quoted: message });
+	const options = result.map((u, index) => ({ displayText:`${index + 1}/${result.length}`, id: `sendurl ${u.url}` }));
+	return await message.send("\n*Twitter downloader*\n", { values: options, withPrefix: true, participates: [message.sender] }, "poll");
 });
 
 System({
