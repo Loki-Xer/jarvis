@@ -109,21 +109,40 @@ System({
         await getBuffer((await youtube(data.url, "video")).url), { caption: `_*${data.title}*_`, quoted: q }, 'video');
     };
   });
-  
-  System({
-       pattern: 'yts',
-       fromMe: isPrivate,
-       desc: "yt search",
-       type: "search",
-  }, async (message, match) => {
-      if (!match) return await message.reply('Please provide an *Query or Url*');    
-      if (isUrl(match)) {
+
+System({
+    on: 'text',
+    fromMe: isPrivate,
+    dontAddCommandList: true,
+}, async (message) => {
+    if (message.isBot || !message.quoted) return false;
+    const list = message.reply_message.text;
+    const num = message.body.trim();
+    if (!list?.includes('*YouTube Search') || !/^\d+$/.test(num)) return false;
+    const line = list.split('\n').find((l) => l.startsWith(`*${num}.* `));
+    if (!line) return false;
+    const title = line.replace(`*${num}.* `, '');
+    const yt = (await yts(title))?.[0];
+    if (!yt) return await message.reply("No YouTube videos found");
+    const txt = `*_${yt.title.replace(/[*_]/g, '')}_*\n\n\n\`\`\`1.⬢\`\`\` *audio*\n\`\`\`2.⬢\`\`\` *video*\n\n_*Send a number as a reply to download*_`;
+    return await message.reply({ url: yt.image || yt.thumbnail }, { caption: txt }, 'image');
+});
+
+System({
+    pattern: 'yts',
+    fromMe: isPrivate,
+    desc: "yt search",
+    type: "search",
+}, async (message, match) => {
+    if (!match) return await message.reply('Please provide an *Query or Url*');    
+    if (isUrl(match)) {
         let matchUrl = (await extractUrlsFromText(match))[0];
         const yt = await YtInfo(matchUrl);
         return await message.reply({ url: yt.thumbnail }, { caption: `*_${yt.title}_*\n\n\n\`\`\`1.⬢\`\`\` *audio*\n\`\`\`2.⬢\`\`\` *video*\n\n_*Send a number as a reply to download*_` }, 'image');
-      } else {
-        const result = (await yts(match)).slice(0, 12);
-        const options = result.map((u) => ({ displayText: `${u.title}`, id: `play ${u.url}` }));
-        return await message.send(`*YouTube Search*\n\n*Query:* ${match}`, { values: options, withPrefix: true, participates: [message.sender] }, "poll");
-      }
-  });
+    } else {
+        const result = (await yts(match))?.slice(0, 12);
+        if (!result?.length) return await message.reply("No YouTube videos found");
+        const list = result.map((u, i) => `*${i + 1}.* ${u.title.replace(/[*_`~⬢]/g, '')}`).join('\n\n');
+        await message.send(`\n*YouTube Search :)*\n\n*Reply with a number to select !*\n\n\n\n${list}\n\n`);
+    }
+});
