@@ -22,6 +22,29 @@ const actions = ['kick','warn','null'];
 
 
 System({
+    pattern: 'antiadd',
+    type: 'manage',
+    fromMe: true,
+    onlyGroup: true,
+    adminAccess: true,
+    desc: 'remove added members and demote the admin who added them'
+}, async (message, match) => {
+    if (!await isBotAdmins(message)) return await message.send("_I'm not an admin_");
+    if (!match) return await message.send("Choose settings to change antiadd settings", { values: [{ displayText: "on", id: "antiadd on"}, { displayText: "off", id: "antiadd off"}], onlyOnce: true, withPrefix: true, participates: [message.sender] }, "poll");
+    if (match != 'on' && match != 'off') return message.reply('_antiadd on_');
+    const { antiadd } = await getData(message.jid);
+    if (match === 'on') {
+        if (antiadd && antiadd.status == 'true') return message.reply('_Already activated_');
+        await setData(message.jid, "active", "true", "antiadd");
+        return await message.reply('_activated_');
+    } else if (match === 'off') {
+        if (antiadd && antiadd.status == 'false') return message.reply('_Already Deactivated_');
+        await setData(message.jid, "disactive", "false", "antiadd");
+        return await message.reply('_deactivated_');
+    }
+});
+
+System({
     pattern: 'antiword',
     type: "manage",
     fromMe: true,
