@@ -11,7 +11,7 @@ Jarvis - Loki-Xer
 
 
 const { System, isPrivate, bing, bingSearch } = require("../lib/");
-const { IronMan, getJson, isUrl } = require('./client/');
+const { isUrl } = require('./client/');
 
 
 System({
@@ -28,18 +28,6 @@ System({
   if (!urls.length) return await message.send("*No images found*");
   await message.send(urls.map(u => ({ image: { url: u.image }, caption: u.title })), "album");
   return await msg.edit("*Downloaded*");
-});
-
-System({
-    pattern: 'xsearch',
-    fromMe: isPrivate,
-    nsfw: true,
-    type: "search",
-    desc: "Xnxx searcher"
-}, async (message, match) => {
-    if (!match || isUrl(match)) return await message.reply('_Please provide a valid query_');
-    const data = await getJson(api + `search/xnxx?q=${encodeURIComponent(match)}`);
-    return await message.send(data.result.map(item => `*💎 Title:* ${item.title}\n*🔗 Link:* ${item.link}\n\n`).join(""));
 });
 
 System({
