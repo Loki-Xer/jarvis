@@ -1,6 +1,8 @@
 node_modules/
 sessions/
 plugins/eval.js
+plugins/quoted
 database.db
 *.db
 config.env
+store.json
