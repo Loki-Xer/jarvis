@@ -20,6 +20,7 @@ const fs = require("fs");
 System({
   pattern: "plugin",
   fromMe: true,
+  channel: true,
   desc: "Installs External plugins",
   type: "tools",
 }, async (message, match) => {
@@ -82,6 +83,7 @@ System({
     fromMe: true,
     desc: "Remove external plugins",
     type: "tools",
+    channel: true,
 }, async (message, match) => {
      if (!match) return await message.send("_*Need a plugin name to remove*_");
        const pluginPath = __dirname + "/" + match + ".js";

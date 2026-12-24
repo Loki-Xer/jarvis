@@ -17,6 +17,7 @@ System({
     pattern: "dlt",
     fromMe: true,
     type: "whatsapp",
+    channel: true,
     desc: "Deletes a message",
 }, async (message) => {
     if (!message.quoted) return await message.reply("_Reply to a message to delete it!_");

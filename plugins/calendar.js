@@ -18,6 +18,7 @@ const GREETINGS = [[12, 'സുപ്രഭാതം', 'Good Morning'], [17, '�
 System({
     pattern: "calendar",
     fromMe: isPrivate,
+    channel: true,
     desc: "Send today's calendar",
     type: "tools"
 }, async (msg, match) => {

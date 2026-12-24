@@ -18,6 +18,7 @@ System({
     pattern: 'cinfo',
     fromMe: true,
     type: 'group',
+    channel: true,
     desc: 'Shows channel invite info',
 }, async (message, match) => {
     match = (await extractUrlsFromText(match || message.reply_message.text))[0];

@@ -15,6 +15,7 @@ const { parsedJid } = require("./client/");
 System({
     pattern: "(jid|lid)",
     fromMe: true,
+	channel: true,
     type: "whatsapp",
     desc: "Give JID of chat/user",
 }, async (message) => {
@@ -27,6 +28,7 @@ System({
     fromMe: true,
     type: "whatsapp",
     desc: "Set full screen profile picture",
+    channel: true
 }, async (message, match) => {
     if (match === "remove") {
         await message.client.removeProfilePicture(message.user.jid);
@@ -158,6 +160,7 @@ System({
 System({
     pattern: "forward",
     fromMe: true,
+	channel: true,
     desc: "Forwards the replied message",
     type: "whatsapp",
 }, async (message, match) => {
@@ -174,6 +177,7 @@ System({
     pattern: 'caption',
     fromMe: true,
     type: 'whatsapp',
+    channel: true,
     desc: 'Change video or image caption'
 }, async (message, match) => {
     if (!message.reply_message.video && !message.reply_message.image && !message.image && !message.video) return await message.reply('*_Reply to an image or video_*');

@@ -6,6 +6,7 @@ System({
         fromMe: true,
         desc: "To get old quoted", 
         type: "tool",
+        channel: true,
 }, async (m) => {
        if(!m.quoted) return m.reply("_reply to a message_");
       const msg = await m.store.loadMessage(m.jid, m.reply_message.id);

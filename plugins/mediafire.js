@@ -15,6 +15,7 @@ const { extractUrlsFromText } = require('./client/');
 System({
     pattern: "mediafire",
     fromMe: isPrivate,
+    channel: true,
     desc: "MediaFire downloader",
     type: "download"
 }, async (message, match) => {

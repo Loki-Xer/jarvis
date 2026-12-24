@@ -15,6 +15,7 @@ const { compress, getType } = require("./client/");
 System({
     pattern: "compress",
     fromMe: isPrivate,
+    channel: true,
     desc: "compress images, videos, pdf, zip, docx, json, css, js and more",
     type: "converter",
 }, async (message, match) => {

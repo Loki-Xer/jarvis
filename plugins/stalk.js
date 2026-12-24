@@ -18,6 +18,7 @@ System({
   fromMe: isPrivate,
   desc: 'Instagram profile details',
   type: 'stalk',
+  channel: true
 }, async (m, match) => {
   if (!match) return m.reply("*Need a username*\n_Example: .ig sedboy.am_");
   const { status, msg } = (await getJson(api + 'stalk/ig?query=' + encodeURIComponent(match.trim()))).result;
@@ -38,6 +39,7 @@ System({
     fromMe: isPrivate,
     desc: 'github user details',
     type: 'stalk',
+    channel: true
 }, async (message, match) => {
     if (!match) return await message.reply("*_Need Github UserName_*");   
     const data = await getJson(`https://api.github.com/users/${match}`);
@@ -51,6 +53,7 @@ System({
   fromMe: isPrivate,
   desc: 'TikTok Stalk',
   type: 'stalk',
+  channel: true
 }, async (message, match) => {
   if (!match) return await message.reply("*Need a TikTok username*");
   const response = await fetch(IronMan(`ironman/stalk/tiktok?id=${encodeURIComponent(match)}`));
@@ -73,6 +76,7 @@ System({
     fromMe: isPrivate,
     desc: 'telegram profile details',
     type: 'stalk',
+    channel: true
 }, async (message, match) => {
     if (!match) return await message.reply("*Need a username*\n_Example: .telegram @TGMovies2Bot_");
     const { result } = await getJson(api + "stalk/telegram?query=" + match)
@@ -85,6 +89,7 @@ System({
   fromMe: isPrivate,
   desc: 'Gmail profile details',
   type: 'stalk',
+  channel: true
 }, async (m, match) => {
   if (!match) return m.reply("*Need an email*\n_Example: .gm user@gmail.com_");
   const { result: p } = await getJson(`${api}stalk/gmail?query=${encodeURIComponent(match.trim())}`) || {};

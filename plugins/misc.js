@@ -36,6 +36,7 @@ System({
 System({
   pattern: 'ss',
   fromMe: true,
+  channel: true,
   desc: 'Takes a screenshot of a website',
   type: 'misc',
 }, async (message, match) => {
@@ -48,6 +49,7 @@ System({
   System({
       pattern: "save", 
       fromMe: true,
+      channel: true,
       desc: "used to save messages", 
       type: "misc",
   }, async (message) => {
@@ -106,6 +108,7 @@ System({
   System({
       pattern: 'tts',
       fromMe: isPrivate,
+      channel: true,
       desc: 'It converts text to sound.',
       type: 'converter'
   }, async (message, match) => {

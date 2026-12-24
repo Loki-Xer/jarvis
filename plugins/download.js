@@ -9,6 +9,7 @@ Jarvis - Loki-Xer
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
+const { channel } = require("diagnostics_channel");
 const { System, isPrivate, config, toAudio, instaDL, aptoide, pinDl, spotifyMetaData, getPlaylistData, tiktokDl, spotifyAlbum, twitterDl } = require("../lib/");
 const { extractUrlsFromText, sleep, getJson, isUrl, IronMan, getBuffer, resolveInstagramShare, isNeedResolve } = require('./client/');
 
@@ -16,7 +17,8 @@ System({
     pattern: "(tbox|terabox)",
     fromMe: isPrivate,
     type: "download",
-	desc: "download terabox file"
+    channel: true,
+    desc: "download terabox file"
   }, async (msg, match) => {
 	match = (await extractUrlsFromText(match || msg.reply_message.text || ""))[0];
 	if (!match || !match.includes("tera")) return msg.reply("*Reply to Terabox url or provide a Terabox url*");
@@ -139,6 +141,7 @@ System({
   pattern: '(apk|app)',
   fromMe: isPrivate,
   type: 'download',
+  channel: true,
   desc: 'Downloads and sends an app '
 }, async (message, match, m) => {
 	match = message.quoted ? message.reply_message.text : match;
@@ -157,6 +160,7 @@ System({
 System({
     pattern: '(fb|facebook)',
     fromMe: isPrivate,
+    channel: true,
     type: 'download',
     desc: 'Download Facebook video'
 }, async (message, text) => {
@@ -164,7 +168,7 @@ System({
     if (!match) return await message.reply("*Need a Facebook public media link*\n_Example: .fb_\n*NOTE: ONLY VIDEO LINK*");
     const { result } = await getJson(api + "download/facebook?url=" + match);
     if (!result || (!result.hd && !result.sd)) return await message.reply("Could not fetch video. Please check the link.");
-    if (!message.isGroup) return await message.sendFromUrl(result.sd, { quoted: message.data });
+    if (message.isChannel) return await message.sendFromUrl(result.sd, { quoted: message.data });
     await message.send("Choose Quality", { values: [{ displayText: "HD", id: `sendurl ${result.hd}` }, { displayText: "SD", id: `sendurl ${result.sd}` }], onlyOnce: true, withPrefix: true, participates: [message.sender] }, "poll");
 });
 
@@ -173,6 +177,7 @@ System({
 System({
     pattern: 'pinterest',
     fromMe: isPrivate,
+    channel: true,
     type: "download",
     desc: "pinterest downloader"
 }, async (message, text, m) => {
@@ -187,6 +192,7 @@ System({
 System({
     pattern: 'insta',
     fromMe: isPrivate,
+    channel: true,
     type: 'download',
     desc: 'instagram downloader',
 }, async (message, match) => {
@@ -198,6 +204,12 @@ System({
     const result = await instaDL(url);
     if (!result || result.length === 0) return await message.reply("*Exᴀᴍᴘʟᴇ: .story username/link*");
     if(result.length === 1) return await message.sendFromUrl(result[0].url, { caption: "*done ♥️*", quoted: message });
+    if (message.isChannel) {
+      for (const media of result) {
+        return await message.sendFromUrl(media.url, { quoted: message });
+      }
+      return await message.reply("*done ♥️*");
+    };
     const options = result.map((u, index) => ({ displayText:`${index + 1}/${result.length}`, id: `sendurl ${u.url}` }));
     return await message.send("\n*Instagram downloader*\n", { values: options, withPrefix: true, participates: [message.sender] }, "poll");
 });
@@ -234,6 +246,7 @@ System ({
     pattern: 'gitdl',
     fromMe: isPrivate,
     desc: 'Repository Downloader',
+    channel: true,
     type: 'download',
 }, async (message, match) => {
    match = match || message.reply_message.text;
@@ -249,7 +262,8 @@ System({
     pattern: '(twitter|twdl)',
     fromMe: isPrivate,
     type: 'download',
-    desc: 'Download Twitter video'
+    desc: 'Download Twitter video',
+    channel: true
 }, async (message, match, m) => {
     match = message.quoted && message.reply_message.text ? message.reply_message.text : match;
     if (!match || !match.includes('x.com')) return await message.send("_Need a x(twitter) media url_");
@@ -257,6 +271,12 @@ System({
 	const result = await twitterDl(url);
 	if (!result || result.length === 0) return await message.reply("*Exᴀᴍᴘʟᴇ: .story username/link*");
 	if(result.length === 1) return await message.sendFromUrl(result[0].url, { caption: "*done ♥️*", quoted: message });
+  if (message.isChannel) {
+    for (const media of result) {
+      return await message.sendFromUrl(media.url, { quoted: message });
+    }
+    return await message.reply("*done ♥️*");
+  }
 	const options = result.map((u, index) => ({ displayText:`${index + 1}/${result.length}`, id: `sendurl ${u.url}` }));
 	return await message.send("\n*Twitter downloader*\n", { values: options, withPrefix: true, participates: [message.sender] }, "poll");
 });
@@ -266,6 +286,7 @@ System({
     fromMe: isPrivate,
     type: 'download',
     desc: 'Download threads media',
+    channel: true
 }, async (message, match) => {
     match = message.quoted && message.reply_message.text ? message.reply_message.text : match;
     if (!match || !match.includes('threads')) return await message.send("_Need a threads media url_");
@@ -288,7 +309,8 @@ System({
 	pattern: 'tiktok',
 	fromMe: isPrivate,
 	type: 'download',
-	desc: 'Download TikTok video or image'
+	desc: 'Download TikTok video or image',
+  channel: true
 }, async (message, match, msg) => {
   match = (await extractUrlsFromText(match || message.reply_message.text))[0];
   if (!isUrl(match)) return message.reply("*Reply to TikTok URL or provide a TikTok URL*");
@@ -321,6 +343,7 @@ System({
     pattern: 'sendurl',
     fromMe: isPrivate,
     type: 'download',
+    channel: true,
     desc: 'Download url'
 }, async (message, text) => {
     let match = await extractUrlsFromText(text);
@@ -336,7 +359,8 @@ System({
     pattern: 'snap',
     fromMe: isPrivate,
     type: 'download',
-    desc: 'snap downloader'
+    desc: 'snap downloader',
+    channel: true
 }, async (message, match) => {
     const url = (await extractUrlsFromText(match || message.reply_message.text))[0];
     if (!url) return await message.reply('Please provide an SnapChat *url*'); 

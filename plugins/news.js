@@ -15,6 +15,7 @@ const { getJson } = require('./client/');
 System({
   pattern: 'manorama',
   fromMe: isPrivate,
+  channel: true,
   type: "news",
   desc: "Manorama news fetcher"
 }, async (message, match) => {
@@ -34,6 +35,7 @@ System({
 System({
   pattern: 'twentyfour',
   fromMe: isPrivate,
+  channel: true,
   type: "news",
   desc: "Twentyfour news fetcher"
 }, async (message, match) => {
@@ -58,6 +60,7 @@ System({
 System({
   pattern: 'indiatoday',
   fromMe: isPrivate,
+  channel: true,  
   type: "news",
   desc: "India Today news fetcher"
 }, async (message, match) => {
@@ -78,6 +81,7 @@ System({
 System({
   pattern: 'mediaone',
   fromMe: isPrivate,
+  channel: true,
   type: "news",
   desc: "MediaOne news fetcher"
 }, async (message, match) => {
@@ -98,7 +102,8 @@ System({
   pattern: 'mathrubhumi',
   fromMe: isPrivate,
   type: "news",
-  desc: "Mathrubhumi news fetcher"
+  desc: "Mathrubhumi news fetcher",
+  channel: true
 }, async (message, match) => {
   const { result } = await getJson(api + 'news/mathrubhumi');
   if (!Array.isArray(result) || result.length === 0) return message.reply('No news items found');

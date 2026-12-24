@@ -15,8 +15,9 @@ const { elevenlabs, getElevenLabsVoices } = require("./client/");
 System({
     pattern: "chatgpt",
     fromMe: isPrivate,
+    channel: true,
     desc: "ai chatgpt",
-    type: "ai",
+    type: "ai"
 }, async (m, match) => {
    match = match || m.reply_message?.text;
    if (match && m.quoted && match !== m.reply_message?.text) match += "\n" + m.reply_message.text;
@@ -37,8 +38,9 @@ System({
 System({
   pattern: 'gemini',
   fromMe: isPrivate,
+  channel: true,
   desc: 'Chat with gemini ai',
-  type: 'ai',
+  type: 'ai'
 }, async (message, match) => {
     const types = ["imageMessage", "videoMessage", "stickerMessage", "documentMessage", "audioMessage"];
     const direct = types.includes(message.type);
@@ -64,6 +66,7 @@ System({
 System({
   pattern: "aitts",
   fromMe: isPrivate,
+  channel: true,
   desc: "generate ai voices",
   type: "ai"
 }, async (message, match) => {

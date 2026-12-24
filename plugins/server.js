@@ -62,16 +62,30 @@ System({
     pattern: "(shutdown|poweroff)",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "shutdown bot",
 }, async (message) => {
     await message.reply(`_Jarvis is shutting down..._`);
-    return await bot.stop();
+    try {
+        await pm2.connect();
+        await new Promise((resolve, reject) => {
+            pm2.stop("jarvis", (err) => {
+                if (err) reject(err);
+                else resolve();
+            });
+        });
+        await pm2.disconnect();
+    } catch (error) {
+        console.error("Error stopping Jarvis:", error);
+    }
+    return await shell("shutdown now");
 });
 
 System({
   pattern: "setvar",
   fromMe: true,
   type: "server",
+  channel: true,
   desc: "Set environment variable",
 }, async (m, match) => {
   if (!match) return await m.reply(`Example: .setvar SUDO:917025673121`);
@@ -105,6 +119,7 @@ System({
 System({
     pattern: "(platform|server)",
     fromMe: true,
+    channel: true,
     type: "server",
     desc: "Show which platform you deployed",
 }, async (msg) => {
@@ -116,6 +131,7 @@ System({
     pattern: "delvar",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "Delete environment variable",
 }, async (message, match) => {
     if (!match) return await message.reply("_Example: delvar sudo_");
@@ -146,6 +162,7 @@ System({
     pattern: "(allvar|allenv) ?(.*)",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "all environment variables",
 }, async (message, match) => {
     const vars = { ...Config };
@@ -183,6 +200,7 @@ System({
     pattern: "(getvar|getenv)",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "Show env",
 }, async (message, match) => {
     if (!match || !match.trim()) return await message.reply("_*eg: getvar sudo*_");
@@ -198,6 +216,7 @@ System({
     pattern: "(getsudo|getadmins)",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "shows sudo",
 }, async (message) => {
     return await message.reply("_*SUDO NUMBER'S ARE :*_ " + "```" + Config.SUDO + "```");
@@ -207,6 +226,7 @@ System({
     pattern: "dyno",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "Show Quota info of heroku",
 }, async (message) => {
     if (message.client.server !== "HEROKU") return await message.reply(`_this cmd for heroku_`);
@@ -304,6 +324,7 @@ System({
     pattern: "update",
     fromMe: true,
     type: "server",
+    channel: true,
     desc: "Checks for update.",
 }, async (message, match) => {
     try {
@@ -378,6 +399,7 @@ System({
   fromMe: true,
   desc: "for restart bot",
   type: "server",
+  channel: true,
 }, async (message) => {
   await message.send("_*Restarting*_");
   if (message.client.server === "HEROKU") {

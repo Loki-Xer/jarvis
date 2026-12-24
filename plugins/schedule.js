@@ -16,6 +16,7 @@ const { parsedJid, formatDateTime, reformatDateTime } = require("./client/");
 System({ 
     pattern: "setschedule", 
     fromMe: true, 
+    channel: true,
     desc: 'To set Schedule Message',
     type: 'manage'
 }, async (message, match) => {
@@ -36,6 +37,7 @@ System({
   fromMe: true,
   desc: 'To get all Schedule Messages',
   type: 'manage',
+  channel: true,
 }, async (message) => {
   const { data } = await getSchedule();
   if (data.length === 0) return await message.reply("_No Schedule Message Found_");  
@@ -52,7 +54,8 @@ System({
     pattern: "delschedule", 
     fromMe: true, 
     desc: 'To delete Schedule Message',
-    type: 'manage'
+    type: 'manage',
+    channel: true,
 }, async (message, match) => {
     if (!match) return message.reply("-> *Example : delschedule jid, HH:MM AM/PM (time) DAY-MONTH-YEAR*\n->*.delschedule xxx@s.whatsapp.net,10:30 PM 19-11-2024*"); 
     if (!match.includes(',')) return message.reply("-> *Example : delschedule jid, HH:MM AM/PM (time) DAY-MONTH-YEAR*\n->*.delschedule xxx@s.whatsapp.net,10:30 PM 19-11-2024*");    

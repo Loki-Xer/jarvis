@@ -70,6 +70,7 @@ System({
 System({
     pattern: "ptv",
     fromMe: isPrivate,
+    channel: true,
     desc: "video into pvt converter",
     type: "converter",
 }, async (message) => {
@@ -88,6 +89,7 @@ System({
 System({
     pattern: "wawe",
     fromMe: isPrivate,
+    channel: true,
     desc: "audio into wave",
     type: "converter",
 }, async (message) => {
@@ -101,6 +103,7 @@ System({
     fromMe: isPrivate,
     desc: "Changes sticker to Video",
     type: "converter",
+    channel: true,
 }, async (message) => {
     if (!message.reply_message?.sticker) return await message.reply("_Reply to a sticker_");
     if (!message.reply_message.isAnimatedSticker) return await message.reply("_Reply to an animated sticker message_");
@@ -118,7 +121,8 @@ System({
     pattern: 'black',
     fromMe: isPrivate,
     desc: 'make audio into black video',
-    type: "converter"
+    type: "converter",
+    channel: true
 }, async (message) => {
     if (!message.reply_message?.audio) return await message.send("_Reply to an audio message_");
     let audio = await message.reply_message.download();
@@ -131,6 +135,7 @@ System({
     fromMe: isPrivate,
     desc: "converts text to fancy text",
     type: "converter",
+    channel: true
  }, (async (message, match) => {    
     if (!match && !message.reply_message.message) return await message.reply('\n*Fancy text*\n\n*Example:*\n*reply to a text and : fancy 7*\n*or*\n*use : fancy hy 5*\n\n'+String.fromCharCode(8206).repeat(4001)+fancy.list('Text here',fancy));
     const id = match.match(/\d/g)?.join('')
@@ -148,7 +153,8 @@ System({
     pattern: 'doc',
     desc: "convert media to document",
     type: 'converter',
-    fromMe: isPrivate
+    fromMe: isPrivate,
+    channel: true
 }, async (message, match) => {
     match = (match || "converted media").replace(/[^A-Za-z0-9]/g,'-');
     const types = ["imageMessage", "videoMessage", "audioMessage", "albumMessage"];
@@ -168,6 +174,7 @@ System({
     fromMe: isPrivate,
     desc: "make media into url",
     type: "converter",
+    channel: true
 }, async (message, match) => {
     const types = ["imageMessage", "videoMessage", "audioMessage", "stickerMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return await message.reply('*Reply to image,video,audio,sticker*');
@@ -179,6 +186,7 @@ System({
     fromMe: isPrivate,
     desc: "To remove bg", 
     type: "converter",
+    channel: true
 }, async (message, match) => {
     if (match && match.includes("key")) {
       await setData(message.user.id, match.split(":")[1].trim(), "true", "removeBg");
@@ -212,6 +220,7 @@ System({
     fromMe: isPrivate,
     desc: "to trim audio/video",
     type: "converter",
+    channel: true,
 }, async (message, text) => {
     const types = ["videoMessage", "audioMessage", "documentMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return message.reply("*Reply to a video/audio e.g. _.trim 0:00,1:10*");
@@ -243,6 +252,7 @@ System({
   fromMe: isPrivate,
   desc: "change language",
   type: "converter",
+  channel: true
 }, async (message, match) => {
     if(message.quoted && message.reply_message?.text) match = match ? message.reply_message.text + ";" + match : message.reply_message.text;
     if (!match) return await message.reply("_provide text to translate *eg: i am fine;ml*_");
@@ -273,6 +283,7 @@ System({
     fromMe: isPrivate,
     desc: "To upscale image", 
     type: "converter",
+    channel: true
 }, async (message, match) => {
     const types = ["imageMessage", "documentMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return message.reply("*Reply to an image*");
@@ -297,6 +308,7 @@ System({
     fromMe: isPrivate,
     desc: "mix video and audio",
     type: "converter",
+    channel: true
 }, async (message, match) => {
     const types = ["audioMessage", "videoMessage", "imageMessage", "documentMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return await message.reply("*🎵 Add Audio:* Reply to an *audio* with this command, then send a *video or image* with this command as caption (or reply to one) to mix them. Reply to another audio to change it.");

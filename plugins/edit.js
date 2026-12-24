@@ -4,6 +4,7 @@ System({
     pattern: "edit",
     fromMe: true,
     type: "whatsapp",
+    channel: true,
     desc: "Edit a message you sent (reply to it)",
 }, async (message, match) => {
     const reply = message.reply_message;

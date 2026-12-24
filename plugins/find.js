@@ -41,6 +41,7 @@ function sign(signString, accessSecret) {
 System({
     pattern: 'find',
     fromMe: isPrivate,
+    channel: true,
     desc: 'Find details of a song',
     type: 'search',
 }, async (message, match) => {

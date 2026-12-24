@@ -14,6 +14,7 @@ const { System, setData, database, removeData, removeCmd } = require("../lib/");
 System({
     pattern: "setcmd",
     fromMe: true,
+    channel: true,
     desc: "set a sticker as a cmd",
     type: "manage",
 }, async (message, match) => { 
@@ -28,6 +29,7 @@ System({
 System({
     pattern: 'detcmd',
     fromMe: true,
+    channel: true,
     desc: 'to delete audio/image/video cmd',
     type: 'manage'
 }, async (message, match) => {
@@ -48,7 +50,8 @@ System({
     pattern: 'listcmd',
     fromMe: true,
     desc: 'to list all commands',
-    type: 'manage'
+    type: 'manage',
+    channel: true
 }, async (message, match) => {
     const result = await database.findAll({ where: { name: "setCmd" } });
     if (!result || result.length === 0) return await message.reply("_*No commands set*_");

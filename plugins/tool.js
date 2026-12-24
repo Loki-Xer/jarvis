@@ -16,6 +16,7 @@ System({
    pattern: "uptime",
    fromMe: true,
    type: "server",
+   channel: true,
    desc: "get the running time of the bot"
 }, async (message) => {
     const uptime = getUptime();
@@ -28,6 +29,7 @@ System({
    fromMe: true,
    desc: "get the delpoyed running time of the bot",
    type: "server",
+   channel: true
 }, async (m) => {
     const { loginData } = await getData(m.user.number);
     const runtime = await Runtime(loginData.message);
@@ -39,7 +41,8 @@ System({
     pattern: 'alive',
     fromMe: isPrivate,
     desc: 'Check if the bot is alive',
-    type: 'misc'
+    type: 'misc',
+    channel: true
 }, async (message, match) => {
     const { alive } = await getData(message.user.id);
     const data = alive ? alive.message : config.ALIVE_DATA;

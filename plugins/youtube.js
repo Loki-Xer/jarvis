@@ -26,6 +26,7 @@ const { isUrl, getBuffer, AddMp3Meta, extractUrlsFromText } = require('./client/
 System({
       pattern: '(video|ytv)',
       fromMe: isPrivate,
+      channel: true,
       type: 'download',
       desc: 'YouTube video downloader'
 }, async (message, match) => {
@@ -48,6 +49,7 @@ System({
 System({
       pattern: '(yta|song)',
       fromMe: isPrivate,
+      channel: true,
       type: 'download',
       desc: 'YouTube audio downloader'
 }, async (message, match) => {
@@ -73,6 +75,7 @@ System({
     fromMe: isPrivate,
     desc: 'YouTube video player',
     type: 'download',
+    channel: true,
 }, async (message, match) => {
       if (!match) return await message.reply('_Give a *Query* to play the song or video_');
       if (isUrl(match)) {
@@ -91,6 +94,7 @@ System({
     on: 'text',
     fromMe: isPrivate,
     dontAddCommandList: true,
+    channel: true,
   }, async (message) => {
     if (message.isBot || !message.quoted) return false;
     if (!message.reply_message.fromMe || !message.reply_message.text) return false;
@@ -114,6 +118,7 @@ System({
     on: 'text',
     fromMe: isPrivate,
     dontAddCommandList: true,
+    channel: true,
 }, async (message) => {
     if (message.isBot || !message.quoted) return false;
     const list = message.reply_message.text;
@@ -133,6 +138,7 @@ System({
     fromMe: isPrivate,
     desc: "yt search",
     type: "search",
+    channel: true,
 }, async (message, match) => {
     if (!match) return await message.reply('Please provide an *Query or Url*');    
     if (isUrl(match)) {

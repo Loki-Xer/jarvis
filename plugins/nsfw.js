@@ -16,6 +16,7 @@ System({
 	pattern: '(xnxx|xvd)',
 	fromMe: true,
 	nsfw: true,
+  channel: true,
 	type: "download",
 	desc: "xnxx downloader",
 }, async (message, match) => {
@@ -28,6 +29,10 @@ System({
   } else {
     let { result } = await getJson(api + `search/xnxx?q=${encodeURIComponent(match)}`);
     if(!result.length) return await message.reply("_*No results found*_");
+    if (message.isChannel) {
+      await message.send('*Downloading..!*');
+      await message.sendFromUrl(api + `download/xnxx?url=${encodeURIComponent(result[0].link)}`, { caption: "👅💦" });
+    }
     let values = result.sort(() => Math.random() - 0.5).slice(0, 5).map((v, i) => ({ displayText: `${i + 1}. ${v.title.slice(0, 90)}`, id: `xnxx ${v.link}` }));
     await message.send(`\nResults for: ${match}\n\n`, { values, onlyOnce: false, withPrefix: true, participates: [message.sender] }, "poll");
   };

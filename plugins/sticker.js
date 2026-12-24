@@ -19,6 +19,7 @@ System({
     pattern: "sticker",
     fromMe: isPrivate,
     type: "converter",
+    channel: true,
     desc: "Converts Photo or video to sticker",
 }, async (message, match) => {
     const types = ["documentMessage", "imageMessage", "videoMessage", "albumMessage"];
@@ -50,6 +51,7 @@ System({
 System({
     pattern: "exif",
     fromMe: isPrivate,
+    channel: true,
     desc: "get exif data",
     type: "converter",
 }, async (message, match) => {
@@ -68,6 +70,7 @@ System({
     fromMe: isPrivate,
     desc: "Changes Exif data of stickers",
     type: "converter",
+    channel: true
 }, async (message, match) => {
    let data;
    if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
@@ -101,6 +104,7 @@ System({
     fromMe: isPrivate,
     desc: "Sticker to Image",
     type: "converter",
+    channel: true
 }, async (message) => {
    if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
    if (!message.reply_message?.sticker) return await message.reply("_Reply to a sticker_");
@@ -114,6 +118,7 @@ System({
     fromMe: isPrivate,
     desc: "Changes sticker to Gif",
     type: "converter",
+    channel: true
 }, async (message) => {
    if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
    if (!message.reply_message?.sticker) return await message.reply("_Reply to a sticker_");
@@ -127,6 +132,7 @@ System({
     fromMe: isPrivate,
     desc: "Make circle photo or sticker",
     type: "converter",
+    channel: true
 }, async (message) => {
     if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
     const types = ["imageMessage", "documentMessage", "albumMessage"];
@@ -151,6 +157,7 @@ System({
     fromMe: isPrivate,
     desc: "crop image or sticker",
     type: "converter",
+    channel: true
 }, async (message) => {
     if (message.quoted && message.reply_message.type === 'lottieStickerMessage') return message.reply('*Lottie sticker not support*');
     const types = ["imageMessage", "documentMessage", "albumMessage"];
@@ -173,6 +180,7 @@ System({
     fromMe: isPrivate,
     type: "converter",
     desc: "Converts video to audio sticker",
+    channel: true
 }, async (message, match) => {
     const types = ["videoMessage", "documentMessage", "albumMessage"];
     if (!(types.includes(message.type) || (message.quoted && types.includes(message.reply_message.type)))) return await message.reply("_Reply to a video to create a sticker from its audio_");

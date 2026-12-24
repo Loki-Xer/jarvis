@@ -19,6 +19,7 @@ const protectedCmds = ["toggle", "plugin", "remove", "restart"];
 System({
     pattern: "toggle",
     fromMe: true,
+    channel: true,
     desc: "Turn off a built-in command so an external plugin can replace it",
     type: "manage",
 }, async (message, match) => {

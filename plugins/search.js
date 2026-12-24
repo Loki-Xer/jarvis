@@ -18,6 +18,7 @@ System({
   pattern: 'img',
   fromMe: isPrivate,
   desc: 'Search google images',
+  channel: true, 
   type: 'search',
 }, async (message, match) => {
   let [query, count] = match.split(',').map(item => item.trim());
@@ -33,6 +34,7 @@ System({
 System({
     pattern: '(bing|bg)',
     fromMe: isPrivate,
+    channel: true,
     type: "search",
     desc: "Bing searcher"
 }, async (message, match) => {

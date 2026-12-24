@@ -15,6 +15,7 @@ const { getJson, getBuffer } = require('./client/');
 System({
     pattern: "waifu",
     fromMe: isPrivate,
+    channel: true,
     desc: "Send a waifu image",
     type: "anime"
 }, async (message) => {
@@ -33,6 +34,7 @@ System({
 System({
     pattern: "neko",
     fromMe: isPrivate,
+    channel: true,
     desc: "Send a neko image",
     type: "anime"
 }, async (message) => {

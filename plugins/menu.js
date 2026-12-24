@@ -18,6 +18,7 @@ const { isUrl, readMore, clockString } = require('./client/');
 
 System({
     pattern: 'menu',
+    channel: true,
     fromMe: isPrivate,
     dontAddCommandList: true
 }, async (message, match) => {
@@ -99,6 +100,7 @@ ${await readMore()}
 
 System({
     pattern: "list",
+    channel: true,
     fromMe: isPrivate,
     dontAddCommandList: true
 }, async (message, match) => {

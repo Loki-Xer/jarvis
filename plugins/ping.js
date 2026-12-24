@@ -15,6 +15,7 @@ System({
     pattern: "(ping|speed)",
     fromMe: isPrivate,
     type: "misc",
+    channel: true,
     desc: "To check ping",
     adminAccess: true,
 }, async (message) => {
@@ -37,6 +38,7 @@ System({
 System({
    pattern: "reboot",
    fromMe: true,
+   channel: true,
    desc: "to reboot your bot",
    type: "server",
 }, async (message, match) => {
