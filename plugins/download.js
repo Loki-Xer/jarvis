@@ -9,30 +9,44 @@ Jarvis - Loki-Xer
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
-const { channel } = require("diagnostics_channel");
-const { System, isPrivate, config, toAudio, instaDL, aptoide, pinDl, spotifyMetaData, getPlaylistData, tiktokDl, spotifyAlbum, twitterDl } = require("../lib/");
+const { System, isPrivate, config, toAudio, instaDL, aptoide, pinDl, spotifyMetaData, getPlaylistData, tiktokDl,teraboxDl, teraboxSave, spotifyAlbum, twitterDl } = require("../lib/");
 const { extractUrlsFromText, sleep, getJson, isUrl, IronMan, getBuffer, resolveInstagramShare, isNeedResolve } = require('./client/');
+
 
 System({
     pattern: "(tbox|terabox)",
     fromMe: isPrivate,
     type: "download",
     desc: "download terabox file"
-  }, async (msg, match) => {
-	match = (await extractUrlsFromText(match || msg.reply_message.text || ""))[0];
-	if (!match || !match.includes("tera")) return msg.reply("*Reply to Terabox url or provide a Terabox url*");
-	const { result } = await (await fetch(api + "download/terabox?url=" + encodeURIComponent(match))).json();
-	if (!result?.length) return msg.reply("*No files found in this Terabox link*");
-    for (const { filename, downloadUrl } of result) {
-		const { body } = await fetch(downloadUrl);
-		await msg.reply({ stream: require('stream').Readable.fromWeb(body) }, {
-			fileName: filename,
-		    mimetype: require('mime-types').lookup(filename) || 'application/octet-stream',
-		    caption: '*Enjoy brother 🤍*'
-		}, 'document');
-	};
-	return msg;
+}, async (msg, match) => {
+    match = (await extractUrlsFromText(match || msg.reply_message.text || ""))[0];
+    if (!match || !match.includes("tera")) return msg.reply("*Reply to Terabox url or provide a Terabox url*");
+    const files = await teraboxDl(match).catch(e => e);
+    if (files instanceof Error) return msg.reply(`*${files.message}*`);
+    for (const item of files) {
+        let file, stream;
+        try {
+            file = await teraboxSave(item);
+            const mimetype = require('mime-types').lookup(file.filename) || 'application/octet-stream';
+            let type = mimetype.split('/')[0];
+            const playable = ['video/mp4', 'image/jpeg', 'image/png', 'audio/mpeg', 'audio/mp4', 'audio/ogg'];
+            if (!playable.includes(mimetype) || file.size > 64 * 1024 * 1024) type = 'document';
+            stream = require('fs').createReadStream(file.path);
+            await msg.reply({ stream }, {
+                mimetype,
+                fileName: file.filename,
+                ...(type !== 'audio' && { caption: file.filename })
+            }, type);
+        } catch (e) {
+            await msg.reply(`*Failed: ${item.filename}*\n${e.message.slice(0, 200)}`);
+        } finally {
+            stream?.destroy();
+            await file?.remove();
+        }
+    }
+    return msg;
 });
+
 
 System({
   pattern: 'spotify',
