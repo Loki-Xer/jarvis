@@ -17,7 +17,6 @@ System({
     pattern: "(tbox|terabox)",
     fromMe: isPrivate,
     type: "download",
-    channel: true,
     desc: "download terabox file"
   }, async (msg, match) => {
 	match = (await extractUrlsFromText(match || msg.reply_message.text || ""))[0];
@@ -246,7 +245,6 @@ System ({
     pattern: 'gitdl',
     fromMe: isPrivate,
     desc: 'Repository Downloader',
-    channel: true,
     type: 'download',
 }, async (message, match) => {
    match = match || message.reply_message.text;
