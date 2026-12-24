@@ -140,7 +140,6 @@ System({
   pattern: '(apk|app)',
   fromMe: isPrivate,
   type: 'download',
-  channel: true,
   desc: 'Downloads and sends an app '
 }, async (message, match, m) => {
 	match = message.quoted ? message.reply_message.text : match;
