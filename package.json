@@ -1,7 +1,7 @@
 {
     "$schema": "https://json.schemastore.org/package.json",
     "name": "jarvis",
-    "version": "5.0.9",
+    "version": "5.1.0",
     "versionName": "Spearow",
     "description": "A simple WhatsApp Bot Based On WhiskeySockets/Baileys",
     "main": "index.js",
