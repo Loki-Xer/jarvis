@@ -9,8 +9,8 @@ Jarvis - Loki-Xer
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
-const { System, isPrivate } = require("../lib/");
-const { getJson, getBuffer } = require('./client/');
+const { System, isPrivate, anime } = require("../lib/");
+const { getBuffer } = require('./client/');
 
 System({
     pattern: "waifu",
@@ -19,9 +19,9 @@ System({
     desc: "Send a waifu image",
     type: "anime"
 }, async (message) => {
-    let response = await getJson(api + "random/pics?query=waifu");
-    if (!response.status || !response.result?.url) return await message.send("_*Failed to fetch image*_");
-    const buffer = await getBuffer(response.result.url, {
+    let response = await anime("girl");
+    if (!response || !response?.url) return await message.send("_*Failed to fetch image*_");
+    const buffer = await getBuffer(response.url, {
         headers: {
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
             "Accept": "application/json",
@@ -38,9 +38,9 @@ System({
     desc: "Send a neko image",
     type: "anime"
 }, async (message) => {
-    let response = await getJson(api + "random/pics?query=neko");
-    if (!response.status || !response.result?.url) return await message.send("_*Failed to fetch image*_");
-    const buffer = await getBuffer(response.result.url, {
+    let response = await anime("catgirl");
+    if (!response || !response?.url) return await message.send("_*Failed to fetch image*_");
+    const buffer = await getBuffer(response.url, {
         headers: {
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
             "Accept": "application/json",
