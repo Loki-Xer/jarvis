@@ -88,7 +88,7 @@ System({
        const audioBuffer = await message.reply_message.download();
        const audioResult = await toAudio(audioBuffer);
        data = match ? match.split(";") : config.AUDIO_DATA.split(";");
-       return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0], body: data[1] }), { mimetype: 'audio/mpeg' }, "audio");
+       return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0] || "", body: data[1] || "" }), { mimetype: 'audio/mpeg' }, "audio");
     } else {
        const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
        const pack = await message.client.downloadStickerPack(message.reply_message.msg);
