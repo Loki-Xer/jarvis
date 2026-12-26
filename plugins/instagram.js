@@ -74,7 +74,7 @@ System({
 
 
 System({
-    pattern: "threads|thread",
+    pattern: "(threads|thread)",
     fromMe: isPrivate,
     type: "download",
     desc: "Threads downloader"
