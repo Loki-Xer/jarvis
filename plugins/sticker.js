@@ -85,11 +85,12 @@ System({
        };
        return await message.send(await message.reply_message.download(), { packname: stickerPackName[0], author: stickerPackName[1] }, "sticker");
    } else if (message.reply_message.audio) {
-       const audioBuffer = await message.reply_message.download();
-       const audioResult = await toAudio(audioBuffer);
-       data = match ? match.split(";") : config.AUDIO_DATA.split(";");
-       return await message.reply(await AddMp3Meta(audioResult, await getBuffer(data[2]), { title: data[0] || "", body: data[1] || "" }), { mimetype: 'audio/mpeg' }, "audio");
-    } else {
+       const def = config.AUDIO_DATA.split(";"), input = (match || "").split(";");
+       const [title, body, image] = [0, 1, 2].map(i => input[i] || def[i] || "");
+       const audio = await toAudio(await message.reply_message.download());
+       const cover = await getBuffer(image || "https://lokixer.onrender.com/file/ztjrxegwmzgdt.jpg");
+       return await message.reply(await AddMp3Meta(audio, cover, { title, body }), { mimetype: "audio/mpeg" }, "audio");
+   } else {
        const stickerPackName = (match || config.STICKER_PACKNAME).split(";");
        const pack = await message.client.downloadStickerPack(message.reply_message.msg);
        if (!pack?.stickers?.length) return await message.reply("_Failed to download the sticker pack_");
