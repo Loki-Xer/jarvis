@@ -1,4 +1,3 @@
-
 const { System, isPrivate, instaDL, threads } = require("../lib/");
 const {
     extractUrlsFromText,
@@ -21,20 +20,16 @@ System({
     if (isNeedResolve(url)) url = await resolveInstagramShare(url);
     const result = await instaDL(url);
     if (!result || !result.length) return message.reply("*Example: .insta username/link*");
-    if (result.length === 1) return message.sendFromUrl(result[0].url, { caption: "*Done ♥️*", quoted: message });
-    
-    if (message.isChannel) {
+    if (result.length === 1 || message.isChannel) {
         for (const media of result) {
             await message.sendFromUrl(media.url, { quoted: message });
         }
         return message.reply("*Done ♥️*");
-    }
-
+    };    
     const options = result.map((u, index) => ({
         displayText: `${index + 1}/${result.length}`,
         id: `sendurl ${u.url}`
     }));
-
     return message.send("\n*Instagram downloader*\n", {
         values: options,
         withPrefix: true,
@@ -59,8 +54,12 @@ System({
     if (isNeedResolve(url)) url = await resolveInstagramShare(url);
     const result = await instaDL(url);
     if (!result || !result.length) return message.reply("*No story media found*");
-    if (result.length === 1) return message.sendFromUrl(result[0].url, { caption: "*Done ♥️*", quoted: message });
-    
+    if (result.length === 1 || message.isChannel) {
+        for (const media of result) {
+            await message.sendFromUrl(media.url, { quoted: message });
+        }
+        return message.reply("*Done ♥️*");
+    };
     const options = result.map((u, index) => ({
         displayText: `${index + 1}/${result.length}`,
         id: `sendurl ${u.url}`
@@ -76,6 +75,7 @@ System({
 System({
     pattern: "(threads|thread)",
     fromMe: isPrivate,
+    channel: true,
     type: "download",
     desc: "Threads downloader"
 }, async (message, match) => {
